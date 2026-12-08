@@ -25,12 +25,12 @@ cd Lineeks-Design-Skill
 
 ```text
 安装 lineeks-gpt-image-2 到 Claude Code。
-在仓库根目录运行：macOS/Linux 用 ./install.sh claude，Windows 用 .\install.ps1 -Agent claude。
+在仓库根目录运行：macOS/Linux 用 ./tools/install.sh claude，Windows 用 .\tools\install.ps1 -Agent claude。
 完成后确认 ~/.claude/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: Claude Code」，
 告诉我安装路径，并提醒我补 config.json。
 ```
 
-**手动安装：** `./install.sh claude`（Windows：`.\install.ps1 -Agent claude`）
+**手动安装：** `./tools/install.sh claude`（Windows：`.\tools\install.ps1 -Agent claude`）
 **安装位置：** `~/.claude/skills/lineeks-gpt-image-2`
 
 ### OpenAI Codex
@@ -39,12 +39,12 @@ cd Lineeks-Design-Skill
 
 ```text
 安装 lineeks-gpt-image-2 到 OpenAI Codex。
-在仓库根目录运行：macOS/Linux 用 ./install.sh codex，Windows 用 .\install.ps1 -Agent codex。
+在仓库根目录运行：macOS/Linux 用 ./tools/install.sh codex，Windows 用 .\tools\install.ps1 -Agent codex。
 完成后确认 ~/.codex/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: Codex」，
 告诉我安装路径，并提醒我补 config.json。
 ```
 
-**手动安装：** `./install.sh codex`（Windows：`.\install.ps1 -Agent codex`）
+**手动安装：** `./tools/install.sh codex`（Windows：`.\tools\install.ps1 -Agent codex`）
 **安装位置：** `~/.codex/skills/lineeks-gpt-image-2`
 
 ### WorkBuddy
@@ -53,12 +53,12 @@ cd Lineeks-Design-Skill
 
 ```text
 安装 lineeks-gpt-image-2 到 WorkBuddy。
-在仓库根目录运行：macOS/Linux 用 ./install.sh workbuddy，Windows 用 .\install.ps1 -Agent workbuddy。
+在仓库根目录运行：macOS/Linux 用 ./tools/install.sh workbuddy，Windows 用 .\tools\install.ps1 -Agent workbuddy。
 完成后确认 ~/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: WorkBuddy」，
 告诉我安装路径，并提醒我补 config.json。
 ```
 
-**手动安装：** `./install.sh workbuddy`（Windows：`.\install.ps1 -Agent workbuddy`）
+**手动安装：** `./tools/install.sh workbuddy`（Windows：`.\tools\install.ps1 -Agent workbuddy`）
 **安装位置：** `~/.workbuddy/skills/lineeks-gpt-image-2`
 
 ### 豆包（Doubao Work，仅 Windows）
@@ -67,12 +67,12 @@ cd Lineeks-Design-Skill
 
 ```text
 安装 lineeks-gpt-image-2 到豆包（Doubao Work）。
-在 PowerShell 里、仓库根目录运行：.\install.ps1 -Agent doubao。
+在 PowerShell 里、仓库根目录运行：.\tools\install.ps1 -Agent doubao。
 完成后确认安装目录下的 SKILL.md 末尾有「## Platform adaptation: Doubao」，
 提醒我重启豆包会话以重新加载 Skill，并在 Skill 目录里补 config.json。
 ```
 
-**手动安装：** `.\install.ps1 -Agent doubao`
+**手动安装：** `.\tools\install.ps1 -Agent doubao`
 **安装位置：** `%USERPROFILE%\AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills\lineeks-gpt-image-2`
 
 ## 配置

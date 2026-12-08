@@ -12,17 +12,17 @@
 
 ```powershell
 # Windows
-.\install.ps1 -Agent codex            # codex / claude / workbuddy / doubao / all
-.\install.ps1 -Agent all -DryRun      # 只看会复制到哪里
+.\tools\install.ps1 -Agent codex            # codex / claude / workbuddy / doubao / all
+.\tools\install.ps1 -Agent all -DryRun      # 只看会复制到哪里
 ```
 
 ```bash
 # macOS / Linux
-./install.sh codex                    # codex / claude / workbuddy / all
-./install.sh all --dry-run
+./tools/install.sh codex                    # codex / claude / workbuddy / all
+./tools/install.sh all --dry-run
 ```
 
-豆包的安装目录是 Windows 专有路径，`install.sh` 会拒绝 `doubao`，请在 Windows 上用 `install.ps1`。
+豆包的安装目录是 Windows 专有路径，`tools/install.sh` 会拒绝 `doubao`，请在 Windows 上用 `tools/install.ps1`。
 
 手工等价（仅供理解，不推荐照抄）：
 
@@ -70,7 +70,7 @@ Remove-Item "$env:USERPROFILE\.claude\skills\lineeks-gpt-image-2" -Recurse
 | 现象 | 原因与处理 |
 | --- | --- |
 | 安装时出现 `skip <agent>: ... not found` | 该平台的父目录不存在，先启动一次对应平台或手动建目录 |
-| `./install.sh: bad interpreter` | 脚本被 CRLF 破坏；仓库已通过 `.gitattributes` 固定 LF，重新 clone 或用 `dos2unix` 修复 |
+| `./tools/install.sh: bad interpreter` | 脚本被 CRLF 破坏；仓库已通过 `.gitattributes` 固定 LF，重新 clone 或用 `dos2unix` 修复 |
 | 安装后触发不到 Skill | 豆包需重启会话；其他平台重启客户端，或检查 `SKILL.md` frontmatter 的 `description` |
 | 目录里没有平台附录 | 用了手工 `cp`；改用安装脚本，或手动把 `platforms/<agent>.appendix.md` 追加到 `SKILL.md` |
 | `Missing base_url` / `Missing API key` | `config.json` 未填，对应错误会给出文件路径 |

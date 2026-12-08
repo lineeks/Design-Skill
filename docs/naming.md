@@ -11,9 +11,9 @@
 | Skill 目录名 | 必须与 `SKILL.md` frontmatter 的 `name` 完全一致 | — |
 | 平台专属 Skill | 沿用同一 skill 名，安装在同平台时**整包覆盖** common 版 | `skills/codex/<skill-name>/` |
 | 平台独有能力 | 仅当语义确实不同才放平台目录 | `skills/doubao/card-render/` |
-| 工具脚本目录 | `tools/`；共用逻辑放 `tools/_lib.py` | `tools/build.py` |
+| 工具脚本目录 | `tools/`；共用逻辑放 `tools/_lib.py`，安装脚本、注册表与模板也在其中 | `tools/build.py`、`tools/install.sh` |
 | 测试 | `tests/`，文件 `test_<主题>.py` | `tests/test_build.py` |
-| 新 Skill 模板 | `template/SKILL.md`（固定位置，不放进 `skills/`） | — |
+| 新 Skill 模板 | `tools/template/SKILL.md`（固定位置，不放进 `skills/`） | — |
 | 文档 | `docs/` + 短横线小写英文；单个 Skill 的详情放 `docs/skills/<skill>.md` | `docs/install.md` |
 | CI 与分发 | `.github/workflows/`、`.claude-plugin/marketplace.json` | — |
 | 构建产物 | `dist/<agent-id>/<skill-name>/`，不入库 | `dist/codex/lineeks-gpt-image-2/` |

@@ -40,12 +40,12 @@ python tools/new-skill.py my-skill --description "一句话说明能力与触发
 python tools/new-skill.py card-render --scope doubao --description "Render cards on Doubao."
 ```
 
-脚手架会从 [`template/SKILL.md`](template/SKILL.md) 建出 `skills/<scope>/<name>/SKILL.md`。然后：
+脚手架会从 [`tools/template/SKILL.md`](tools/template/SKILL.md) 建出 `skills/<scope>/<name>/SKILL.md`。然后：
 
 1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚，正文不再写「何时使用」章节。
 2. **放确定性逻辑**到 `scripts/`，只用 Python 标准库；配置模板 `config.example.json` 放在 Skill 根目录。
 3. **写平台差异**到 `platforms/<agent-id>.appendix.md`，不要把平台工具名、交付语法写进正文。附录不能放运行必需文件：直装会删除 `platforms/`。
-4. **登记平台差异字段**（按需）：`agents.json` 的 `frontmatter` 支持 `$VERSION` 占位；`files` 可把 `platforms/` 里的文件映射到包内目标路径。
+4. **登记平台差异字段**（按需）：`tools/agents.json` 的 `frontmatter` 支持 `$VERSION` 占位；`files` 可把 `platforms/` 里的文件映射到包内目标路径。
 5. **校验并提交**：
 
 ```powershell
@@ -58,7 +58,7 @@ python -m pytest
 
 - `skills/common/` 下的 Skill 正文与平台附录用英文；仓库文档、提交信息可中文。
 - 文件名一律 ASCII，小写短横线，禁止空格与中文名；规则见 [`docs/naming.md`](docs/naming.md)。
-- 一个 Skill 一个目录；frontmatter 只写 `name`、`description`、`license`（可选 `compatibility`），平台字段由 `agents.json` / 构建注入。
+- 一个 Skill 一个目录；frontmatter 只写 `name`、`description`、`license`（可选 `compatibility`），平台字段由 `tools/agents.json` / 构建注入。
 
 ## 直装与构建行为
 

@@ -1,6 +1,6 @@
 # 各平台 Skill 约定
 
-本文件记录各平台在本机实际目录核对过的差异，作为 `agents.json` 与 `platforms/` 的依据。
+本文件记录各平台在本机实际目录核对过的差异，作为 `tools/agents.json` 与 `platforms/` 的依据。
 （原 `docs/agents.md` 已改名；与根目录 `AGENTS.md` 分开，避免大小写不敏感文件系统上混淆。）
 
 ## 通用
@@ -47,7 +47,7 @@
 
 ## 新增平台
 
-1. 在 [`agents.json`](../agents.json) 的 `agents` 数组加一条：`id`、`label`、`appendix`、`frontmatter`、`files`、`install.windows` / `install.posix`。
+1. 在 [`tools/agents.json`](../tools/agents.json) 的 `agents` 数组加一条：`id`、`label`、`appendix`、`frontmatter`、`files`、`install.windows` / `install.posix`。
 2. 在用到差异的 Skill 里补 `platforms/<id>.appendix.md`。
-3. 更新 `install.ps1` / `install.sh` 的 `ValidateSet` 与 `TARGETS`。
+3. 更新 `tools/install.ps1` / `tools/install.sh` 的 `ValidateSet` 与 `TARGETS`。
 4. 在 `.github/workflows/ci.yml` 的安装冒烟测试里加一条断言。
