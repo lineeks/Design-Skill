@@ -34,7 +34,7 @@ cp -R skills/common/lineeks-gpt-image-2 ~/.claude/skills/
 
 ## 方式二：交给 Agent
 
-[README](../README.md) 有一段可直接复制的安装提示词；只想装某一个 Skill 时，用 [Skill 详情页](skills/lineeks-gpt-image-2.md) 里的分平台提示词。
+[README](../README.md) 有一段可直接复制的安装提示词；给 Agent 的安装索引在 [agent-install.md](agent-install.md)；只想装某一个 Skill 时，用 [Skill 详情页](skills/lineeks-gpt-image-2.md) 里的分平台提示词。
 
 ## 方式三：增强构建（需要平台扩展字段时）
 

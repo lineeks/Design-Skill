@@ -35,6 +35,8 @@ Never put runtime-required files in `platforms/`: both install paths append the 
 
 ## Install a skill for your platform
 
+An agent-facing install index lives in [`docs/agent-install.md`](docs/agent-install.md).
+
 Direct install copies the skill, appends `platforms/<agent>.appendix.md` to the installed `SKILL.md`, and removes `platforms/`. A manual `cp -R` does not append the appendix.
 
 | Platform | Target directory |
