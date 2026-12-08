@@ -1,12 +1,12 @@
 # lineeks-gpt-image-2
 
-通过任意 OpenAI 兼容图像网关调用 **gpt-image-2.6** 系列模型出图：一次请求一张 PNG，走系统代理并自动回退直连，带连通性诊断。
+通过 **OpenAI 官方 Images API** 调用 GPT-image-2 系列模型出图：一次请求一张 PNG，走系统代理并自动回退直连，带连通性诊断。
 
-- **何时使用**：用户点名 GPT-image-2 / gpt-image-2.6 系列模型，或指定走某个 OpenAI 兼容图像网关。
+- **何时使用**：用户点名 GPT-image-2 / gpt-image-2 系列模型，或要求走 OpenAI 官方图像接口。
 - **不用于**：用户只说「帮我画一张」时走平台内置生图；两者不要同时调用。
-- **依赖**：Python 3、可访问网关的网络、Skill 目录下的 `config.json`。
+- **依赖**：Python 3、可访问 `api.openai.com` 的网络、`config.json` 或 `OPENAI_API_KEY`。
 
-正文以英文维护，见 [`SKILL.md`](../../skills/common/lineeks-gpt-image-2/SKILL.md)；本页是中文介绍与安装入口。
+正文以英文维护，见 [`SKILL.md`](../../skills/lineeks-gpt-image-2/SKILL.md)；本页是中文介绍与安装入口。
 
 ## 安装
 
@@ -17,7 +17,7 @@ git clone --depth 1 https://github.com/lineeks/Lineeks-Design-Skill.git
 cd Lineeks-Design-Skill
 ```
 
-选一个平台。安装脚本会把 `platforms/<agent>.appendix.md` 追加到已安装的 `SKILL.md`，并删除 `platforms/`。
+安装脚本只复制 `skills/lineeks-gpt-image-2/`，不改写 `SKILL.md`，不追加平台附录。
 
 ### Claude Code
 
@@ -26,8 +26,8 @@ cd Lineeks-Design-Skill
 ```text
 安装 lineeks-gpt-image-2 到 Claude Code。
 在仓库根目录运行：macOS/Linux 用 ./tools/install.sh claude，Windows 用 .\tools\install.ps1 -Agent claude。
-完成后确认 ~/.claude/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: Claude Code」，
-告诉我安装路径，并提醒我补 config.json。
+完成后确认 ~/.claude/skills/lineeks-gpt-image-2/SKILL.md 与仓库源文件一致，
+告诉我安装路径，并提醒我补 config.json 或设置 OPENAI_API_KEY。
 ```
 
 **手动安装：** `./tools/install.sh claude`（Windows：`.\tools\install.ps1 -Agent claude`）
@@ -40,8 +40,8 @@ cd Lineeks-Design-Skill
 ```text
 安装 lineeks-gpt-image-2 到 OpenAI Codex。
 在仓库根目录运行：macOS/Linux 用 ./tools/install.sh codex，Windows 用 .\tools\install.ps1 -Agent codex。
-完成后确认 ~/.codex/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: Codex」，
-告诉我安装路径，并提醒我补 config.json。
+完成后确认 ~/.codex/skills/lineeks-gpt-image-2/SKILL.md 与仓库源文件一致，
+告诉我安装路径，并提醒我补 config.json 或设置 OPENAI_API_KEY。
 ```
 
 **手动安装：** `./tools/install.sh codex`（Windows：`.\tools\install.ps1 -Agent codex`）
@@ -54,8 +54,8 @@ cd Lineeks-Design-Skill
 ```text
 安装 lineeks-gpt-image-2 到 WorkBuddy。
 在仓库根目录运行：macOS/Linux 用 ./tools/install.sh workbuddy，Windows 用 .\tools\install.ps1 -Agent workbuddy。
-完成后确认 ~/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md 末尾有「## Platform adaptation: WorkBuddy」，
-告诉我安装路径，并提醒我补 config.json。
+完成后确认 ~/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md 与仓库源文件一致，
+告诉我安装路径，并提醒我补 config.json 或设置 OPENAI_API_KEY。
 ```
 
 **手动安装：** `./tools/install.sh workbuddy`（Windows：`.\tools\install.ps1 -Agent workbuddy`）
@@ -68,8 +68,8 @@ cd Lineeks-Design-Skill
 ```text
 安装 lineeks-gpt-image-2 到豆包（Doubao Work）。
 在 PowerShell 里、仓库根目录运行：.\tools\install.ps1 -Agent doubao。
-完成后确认安装目录下的 SKILL.md 末尾有「## Platform adaptation: Doubao」，
-提醒我重启豆包会话以重新加载 Skill，并在 Skill 目录里补 config.json。
+完成后确认安装目录下的 SKILL.md 与仓库源文件一致，
+提醒我重启豆包会话以重新加载 Skill，并在 Skill 目录里补 config.json 或设置 OPENAI_API_KEY。
 ```
 
 **手动安装：** `.\tools\install.ps1 -Agent doubao`
@@ -81,11 +81,11 @@ cd Lineeks-Design-Skill
 
 ```json
 {
-  "base_url": "https://your-gateway.example.com/v1",
+  "base_url": "https://api.openai.com/v1",
   "api_key": "YOUR_API_KEY",
-  "model": "gpt-image-2.6",
+  "model": "gpt-image-2",
   "default_size": "1024x1024",
-  "response_format": "b64_json",
+  "response_format": "",
   "force_ipv4": true,
   "use_system_proxy": true,
   "fallback_to_direct": true,
@@ -93,7 +93,10 @@ cd Lineeks-Design-Skill
 }
 ```
 
-`base_url` 必须是网关的 `/v1` 地址；缺 `base_url` 或 `api_key` 时脚本直接报错，不会静默 404。可选模型：`gpt-image-2.6`（默认）、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gpt-image-2.6-4k`。
+- `base_url` 默认就是 OpenAI 官方地址；只有走代理或兼容端点时才需要改。
+- `api_key` 可以写在 `config.json`，也可以省略并设置环境变量 `OPENAI_API_KEY`；非占位符的 `api_key` 优先。
+- `model` 必须是账号可用的官方图像模型，默认 `gpt-image-2`。
+- 官方 GPT Image 模型返回 base64 图片；`response_format` 留空即可，只有端点要求时才填。
 
 ## 使用
 
@@ -119,16 +122,4 @@ python "<skill_dir>\scripts\generate_image.py" --diagnose
 
 一次请求一张。要 N 张就循环 N 次，文件名带序号，每张用各自独立的提示词。
 
-完整参数、交付方式与排错表见 [`SKILL.md`](../../skills/common/lineeks-gpt-image-2/SKILL.md)。
-
-## 增强构建
-
-需要 WorkBuddy 扩展字段或想检查构建产物时：
-
-```powershell
-python tools/build.py
-python tools/check.py
-python tools/install.py --agents workbuddy
-```
-
-构建会从 [`VERSION`](../../VERSION) 注入 `version`，并把平台附录直接拼进 `dist/` 产物；安装脚本与直装的行为一致。
+完整参数、交付方式与排错表见 [`SKILL.md`](../../skills/lineeks-gpt-image-2/SKILL.md)。

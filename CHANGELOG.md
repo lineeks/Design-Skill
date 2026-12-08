@@ -1,59 +1,101 @@
 # Changelog
 
-本文件记录仓库的版本变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
-版本号遵循 `MAJOR.MINOR.PATCH`，以 [`VERSION`](VERSION) 为唯一事实来源，发布时在 `main` 上打 `v<VERSION>` tag。
+All notable changes to this repository are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
+`MAJOR.MINOR.PATCH`, and [`VERSION`](VERSION) is the single source of truth.
+Releases are tagged `v<VERSION>` on `main`.
 
 ## [Unreleased]
 
 ### Changed
 
-- 文档对齐主干开发：`main` 为默认主干，变更经 PR 合并（1 个协作者批准 + CI 全绿 + 线性历史）；`dev` 已删除，历史提交保留在 `main` 中。
-- README 精简为落地页（安装只需一条交给 Agent 的提示词），新增英文版 `README-EN.md` 与 Agent 安装索引 `docs/agent-install.md`。
-- 整理根目录：`install.ps1` / `install.sh`、`agents.json` 与 `template/` 移入 `tools/`，根目录只保留文档、配置与顶层目录。
+- Flattened the repository to the Agent Skills standard: skills live directly in
+  `skills/<name>/`; removed `skills/common/`, platform scopes, platform
+  appendices, and the Codex-only `agents/openai.yaml`.
+- Switched `lineeks-gpt-image-2` to the official OpenAI Images API
+  (`https://api.openai.com/v1`); the API key can come from `config.json` or
+  `OPENAI_API_KEY`.
+- Installation scripts now copy the skill directory exactly; removed the build
+  chain (`tools/build.py`, `tools/install.py`, `tools/agents.json`, and `dist/`).
+- `tools/check.py` now validates source skills only: standard frontmatter,
+  portable layout, ASCII paths, no committed secrets.
+- `.claude-plugin/marketplace.json` now exposes `./skills`.
+- Documentation aligned with trunk-based development: `main` is the default
+  branch, changes merge through PRs with one collaborator approval and green CI.
+  `dev` was deleted; its commits remain in `main` history.
+- README is a landing page again: one agent prompt for installation, an English
+  mirror in `README-EN.md`, and an agent index in `docs/agent-install.md`.
+- Commits, PR titles and descriptions, and code comments are English.
+- Root layout: installers and template live under `tools/`.
+
+### Removed
+
+- `skills/common/`, `skills/<agent-id>/`, `platforms/*.appendix.md`,
+  `agents/openai.yaml`, `tools/build.py`, `tools/install.py`,
+  `tools/agents.json`, and `tests/test_build.py`.
 
 ## [0.6.0] - 2026-12-08
 
 ### Added
 
-- 根目录 `LICENSE`（Apache-2.0）。
-- `.gitattributes`：脚本与文档统一 LF，避免 Windows 克隆后 `install.sh` 因 CRLF 无法执行。
-- `VERSION` 与 `CHANGELOG.md`；`tools/build.py` 从 `VERSION` 注入 frontmatter `version`，删除 `agents.json` 中重复的版本字段。
-- `.github/workflows/ci.yml`：构建、校验、测试、直装冒烟测试。
-- `tests/` 与 `pyproject.toml`（pytest + ruff）。
-- `template/SKILL.md` 与 `tools/new-skill.py` 脚手架。
-- `.claude-plugin/marketplace.json`：Claude Code 插件市场分发（只覆盖 `common`）。
-- `docs/install.md`、`docs/skills/lineeks-gpt-image-2.md`、`CONTRIBUTING.md`。
-- Skill frontmatter 增加 `license` 与 `compatibility`。
+- Root `LICENSE` (Apache-2.0).
+- `.gitattributes`: LF for scripts and docs, so `install.sh` remains executable
+  after a Windows clone.
+- `VERSION` and `CHANGELOG.md`; `tools/build.py` injected `version` from
+  `VERSION` and removed duplicate version fields from `agents.json`.
+- `.github/workflows/ci.yml`: build, validation, tests, and direct-install smoke
+  tests.
+- `tests/` and `pyproject.toml` (pytest + ruff).
+- `template/SKILL.md` and the `tools/new-skill.py` scaffold.
+- `.claude-plugin/marketplace.json`: Claude Code plugin distribution (covering
+  `common` at the time).
+- `docs/install.md`, `docs/skills/lineeks-gpt-image-2.md`, and
+  `CONTRIBUTING.md`.
+- `license` and `compatibility` fields in skill frontmatter.
 
 ### Changed
 
-- `skills/common/lineeks-gpt-image-2` 正文与平台附录改为英文；正文保持平台中立。
-- 直装脚本改为「复制 Skill 后追加 `platforms/<agent>.appendix.md`，再删除 `platforms/`」，与增强构建行为一致。
-- `tools/` 共用 `_lib.py` 中的注册表读取、frontmatter 解析与名称校验；`check.py` 增加源目录校验、显式密钥正则与附录内容比对。
-- 文档重组：README 改为落地页，安装细节移入 `docs/install.md`，Skill 详情与分平台安装 Prompt 移入 `docs/skills/`。
-- `docs/agents.md` 改名 `docs/platforms.md`（大小写不敏感文件系统上会与根 `AGENTS.md` 混淆）。
-- `docs/adding-a-skill.md` 并入 `CONTRIBUTING.md`。
+- `skills/common/lineeks-gpt-image-2` body and platform appendices were written
+  in English; the body stayed platform-neutral.
+- Direct install copied the skill, appended
+  `platforms/<agent>.appendix.md`, then removed `platforms/`, matching the
+  enhanced build behavior.
+- `tools/` shared `_lib.py` for registry loading, frontmatter parsing, and name
+  validation; `check.py` added source checks, explicit secret patterns, and
+  appendix comparisons.
+- Documentation restructured: README became a landing page, installation moved
+  to `docs/install.md`, and skill details plus per-platform install prompts moved
+  to `docs/skills/`.
+- Renamed `docs/agents.md` to `docs/platforms.md` to avoid confusion with the
+  root `AGENTS.md` on case-insensitive file systems.
+- Merged `docs/adding-a-skill.md` into `CONTRIBUTING.md`.
 
 ### Removed
 
-- `skills/doubao/lineeks-gpt-image-2/`：与 `common` 逐字节重复的出图脚本与配置，改由平台附录承载豆包差异。
+- `skills/doubao/lineeks-gpt-image-2/`: a byte-for-byte duplicate of the `common`
+  image script and config; Doubao differences moved to a platform appendix.
 
 ## [0.5.0]
 
-- 新增 `docs/naming.md` 命名规范；落地豆包专属版本并固定 `common` 先行、平台专属覆盖的顺序。
+- Added `docs/naming.md`; introduced the Doubao-specific version and fixed the
+  `common`-first, platform-override order.
 
 ## [0.4.0]
 
-- `skills/` 按投放范围分区，`common/` 全平台、`<agent-id>/` 平台专属，安装脚本按 scope 自动过滤。
+- Split `skills/` by distribution scope: `common/` for every platform,
+  `<agent-id>/` for a single platform; installers filtered by scope.
 
 ## [0.3.0]
 
-- 源目录改为跨平台直接可用（`agents/openai.yaml` 内置、交付方式自适应），新增 `install.ps1` / `install.sh` 与 `AGENTS.md`，构建降级为可选增强。
+- Source directories became directly usable across platforms
+  (`agents/openai.yaml` bundled, adaptive delivery); added `install.ps1` /
+  `install.sh` and `AGENTS.md`; the build became an optional enhancement.
 
 ## [0.2.0]
 
-- 改为 `skills/` + `platforms/` 多平台结构，加入构建与安装工具。
+- Moved to a `skills/` + `platforms/` multi-platform structure with build and
+  install tooling.
 
 ## [0.1.0]
 
-- 单 Skill、单平台（豆包）。
+- Initial single skill for a single platform (Doubao).

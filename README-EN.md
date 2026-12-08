@@ -16,13 +16,13 @@ Your agent will detect its platform, install the skill, and remind you to add co
 
 | Skill | What it does |
 | --- | --- |
-| [`lineeks-gpt-image-2`](docs/skills/lineeks-gpt-image-2.md) | Generates images with GPT-image-2 series models through an OpenAI-compatible gateway; one PNG per request, with proxy fallback and connectivity diagnostics |
+| [`lineeks-gpt-image-2`](docs/skills/lineeks-gpt-image-2.md) | Generates images with the official OpenAI Images API and GPT-image-2 series models; one PNG per request, with proxy fallback and connectivity diagnostics |
 
 ## Docs
 
 - [Installation](docs/install.md) (Chinese)
 - [Agent install index](docs/agent-install.md)
-- [Platform notes](docs/platforms.md) (Chinese)
+- [Platform directories](docs/platforms.md) (Chinese)
 - [Naming rules](docs/naming.md) (Chinese)
 - [Contributing](CONTRIBUTING.md) (Chinese)
 - [Changelog](CHANGELOG.md)
