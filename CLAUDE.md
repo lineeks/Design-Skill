@@ -107,5 +107,5 @@ python -m venv .venv
 以 [`docs/naming.md`](docs/naming.md) 为准，关键点：
 
 - 目录名 `<领域>-<功能>`，小写 ASCII 短横线，必须等于 frontmatter `name`；文件名一律 ASCII，禁止空格、中文名、日期戳。
-- 分支：主干开发，`main` 是默认主干；从 `main` 切 `feat/*`、`fix/*` 短分支，经 PR 合并（1 个协作者批准 + 6 项 CI 全绿 + 线性历史）。`dev` 已冻结。发布在 `main` 上打 `v<VERSION>` tag；禁止 force push、改写已推送历史。
+- 分支：主干开发，`main` 是默认主干；从 `main` 切 `feat/*`、`fix/*` 短分支，经 PR 合并（1 个协作者批准 + 6 项 CI 全绿 + 线性历史）。`dev` 已删除，历史提交保留在 `main` 中。发布在 `main` 上打 `v<VERSION>` tag；禁止 force push、改写已推送历史。
 - 提交：`<type>(<scope>): <摘要>`，一次提交只做一件事，改目录与改内容分开提交。
