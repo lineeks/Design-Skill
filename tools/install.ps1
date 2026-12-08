@@ -1,10 +1,11 @@
 # 直接安装（不构建）：按 skills/<scope>/ 的投放规则复制到各平台技能目录
+# 用法: .\tools\install.ps1 -Agent codex
 # 顺序固定为 common 先行，平台专属同名 Skill 覆盖 common
 # 复制后会把 platforms/<agent>.appendix.md 追加到已安装的 SKILL.md，再删除 platforms/
 param(
   [ValidateSet("doubao", "codex", "claude", "workbuddy", "all")]
   [string]$Agent = "all",
-  [string]$Repo = $PSScriptRoot,
+  [string]$Repo = (Split-Path $PSScriptRoot -Parent),
   [switch]$DryRun
 )
 

@@ -22,12 +22,14 @@ skills/common/<skill-name>/
   scripts/              # deterministic code the skill runs
   config.example.json
   platforms/            # per-platform appendix, appended at install time, never shipped
-template/SKILL.md       # starting point for a new skill
+
 tools/
   _lib.py               # shared registry/frontmatter/name helpers
   build.py check.py install.py new-skill.py
+  install.ps1 install.sh
+  agents.json           # agent registry: appendix, frontmatter extras, file mappings, install paths
+  template/SKILL.md     # starting point for a new skill
 tests/                  # pytest for the tooling and the image script
-agents.json             # agent registry: appendix, frontmatter extras, file mappings, install paths
 VERSION                 # single source of the package version
 ```
 
@@ -50,14 +52,14 @@ One-liners:
 
 ```powershell
 # Windows
-.\install.ps1 -Agent codex            # or claude / workbuddy / doubao / all
-.\install.ps1 -Agent all -DryRun
+.\tools\install.ps1 -Agent codex            # or claude / workbuddy / doubao / all
+.\tools\install.ps1 -Agent all -DryRun
 ```
 
 ```bash
 # macOS / Linux (Doubao is Windows-only)
-./install.sh codex                    # or claude / workbuddy / all
-./install.sh all --dry-run
+./tools/install.sh codex                    # or claude / workbuddy / all
+./tools/install.sh all --dry-run
 ```
 
 ## Enhanced install (optional)
@@ -91,5 +93,5 @@ CI runs the same four commands on Ubuntu and Windows, then installs into a fake 
 - Frontmatter is parsed line by line (`key: value`): no nested YAML, no multi-line values.
 - One skill = one directory; common unless it genuinely only works on one platform.
 - Never commit `config.json` (holds API keys), `dist/`, or generated images.
-- Bump `VERSION` and `CHANGELOG.md` together; never write a version into `agents.json`.
+- Bump `VERSION` and `CHANGELOG.md` together; never write a version into `tools/agents.json`.
 - Branches: `main` is trunk and the default branch. Cut a short-lived `feat/<topic>` or `fix/<topic>` branch and merge via PR with one collaborator approval and all CI checks green; squash or rebase to keep history linear. `dev` has been deleted. Tag `v<VERSION>` on `main`. Never force push.

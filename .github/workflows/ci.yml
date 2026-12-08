@@ -43,7 +43,7 @@ jobs:
           HOME: ${{ runner.temp }}/home
         run: |
           mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.workbuddy"
-          ./install.sh all
+          ./tools/install.sh all
           grep -q "## Platform adaptation: Codex" "$HOME/.codex/skills/lineeks-gpt-image-2/SKILL.md"
           grep -q "## Platform adaptation: Claude Code" "$HOME/.claude/skills/lineeks-gpt-image-2/SKILL.md"
           grep -q "## Platform adaptation: WorkBuddy" "$HOME/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md"
@@ -67,7 +67,7 @@ jobs:
             (Join-Path $fakeHome ".claude"), `
             (Join-Path $fakeHome ".workbuddy"), `
             $doubaoWorkspace | Out-Null
-          .\install.ps1 -Agent all
+          .\tools\install.ps1 -Agent all
           $codex = Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2\SKILL.md"
           $doubao = Join-Path $fakeHome "AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills\lineeks-gpt-image-2\SKILL.md"
           foreach ($check in @(

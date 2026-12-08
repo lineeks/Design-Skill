@@ -8,7 +8,7 @@ Scope rules:
 Layout:
   skills/<scope>/<skill>/              source of truth (neutral, or agent-specific)
   skills/<scope>/<skill>/platforms/    appendix + extra files, applied at build time
-  agents.json                          agent registry (frontmatter extras, install paths)
+  tools/agents.json                    agent registry (frontmatter extras, install paths)
   VERSION                              single source for the package version
   dist/<agent>/<skill>/                generated package
 """

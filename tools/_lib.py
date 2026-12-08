@@ -12,10 +12,12 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+TOOLS_DIR = Path(__file__).resolve().parent
+ROOT = TOOLS_DIR.parent
 SKILLS_DIR = ROOT / "skills"
 DIST_DIR = ROOT / "dist"
-REGISTRY = ROOT / "agents.json"
+REGISTRY = TOOLS_DIR / "agents.json"
+TEMPLATE_DIR = TOOLS_DIR / "template"
 VERSION_FILE = ROOT / "VERSION"
 
 COMMON_SCOPE = "common"

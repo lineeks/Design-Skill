@@ -2,14 +2,14 @@
 # 直接安装（不构建）：按 skills/<scope>/ 的投放规则复制到各平台技能目录
 # scope 为 common 时装到所有平台；scope 为平台 id 时只装该平台
 # 复制后会把 platforms/<agent>.appendix.md 追加到已安装的 SKILL.md，再删除 platforms/
-# 用法: ./install.sh [doubao|codex|claude|workbuddy|all] [--dry-run]
+# 用法: ./tools/install.sh [doubao|codex|claude|workbuddy|all] [--dry-run]
 set -euo pipefail
 
 AGENT="${1:-all}"
 DRY=0
 if [[ "${2:-}" == "--dry-run" ]]; then DRY=1; fi
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 declare -A TARGETS=(
   [codex]="$HOME/.codex/skills"
@@ -18,7 +18,7 @@ declare -A TARGETS=(
 )
 
 if [[ "$AGENT" == "doubao" ]]; then
-  echo "doubao 的目录是 Windows 专有路径，请在 Windows 上运行 install.ps1" >&2
+  echo "doubao 的目录是 Windows 专有路径，请在 Windows 上运行 tools/install.ps1" >&2
   exit 1
 fi
 

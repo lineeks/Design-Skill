@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scaffold a new skill directory from template/SKILL.md.
+"""Scaffold a new skill directory from tools/template/SKILL.md.
 
 Usage:
   python tools/new-skill.py my-skill
@@ -48,7 +48,7 @@ def main() -> int:
               file=sys.stderr)
         return 2
 
-    template = (_lib.ROOT / "template" / _lib.SKILL_FILE).read_text(encoding="utf-8")
+    template = (_lib.TEMPLATE_DIR / _lib.SKILL_FILE).read_text(encoding="utf-8")
     text = re.sub(r"(?m)^name:.*$", f"name: {args.name}", template)
     text = re.sub(r"(?m)^description:.*$", f"description: {args.description}", text)
     text = text.replace("# Skill name", f"# {args.name}", 1)

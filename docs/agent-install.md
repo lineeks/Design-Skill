@@ -23,12 +23,12 @@ Platform ids: `claude`, `codex`, `workbuddy`, `doubao` (Doubao is Windows-only).
 
 ```powershell
 # Windows
-.\install.ps1 -Agent <id>
+.\tools\install.ps1 -Agent <id>
 ```
 
 ```bash
 # macOS / Linux
-./install.sh <id>
+./tools/install.sh <id>
 ```
 
 `all` installs every skill into every platform present on the machine. The scripts copy the skill, append `platforms/<id>.appendix.md` to `SKILL.md`, then remove `platforms/`. A plain `cp` does not append the appendix.
