@@ -69,11 +69,29 @@ python -m pytest
 
 因此正文必须自足；只写在附录里的内容只会在直装和构建后出现，手工 `cp` 不会带上。
 
+## 分支与合并
+
+本仓库采用主干开发，`main` 是主干兼默认分支，所有变更通过短生命周期分支 + PR 进入：
+
+1. 从最新 `main` 切分支：
+
+```powershell
+git switch main
+git pull
+git switch -c feat/<skill>-<要点>
+```
+
+2. 提交前跑 build、check、pytest、ruff（见上文）。
+3. 推送并开 PR：`gh pr create`。
+4. PR 需要 **1 个协作者批准**、6 项 CI 全部通过、分支为最新；用 **Squash** 合并以保持线性历史，合并后删除分支。
+5. `dev` 是已冻结的历史集成分支，不再接收新提交；新工作从 `main` 切分支。
+6. 管理员可以绕过保护，但只用于紧急修复，并在 PR 描述里说明原因。
+
 ## 提交与发布
 
 - 格式：`<type>(<scope>): <摘要>`，`type` 取 `feat/fix/refactor/docs/chore/test`；一次提交只做一件事。
-- 分支：`dev` 日常开发；`main` 只接受 `dev` 快进合并，发布时打 `v<VERSION>` tag。
 - 版本：结构变更或新增 Skill → minor，修 bug → patch，破坏性改名 → major；同时更新 [`VERSION`](VERSION) 与 [`CHANGELOG.md`](CHANGELOG.md)。
+- 发布：合并后在 `main` 上打 `v<VERSION>` tag，并按需从 CHANGELOG 生成 GitHub Release。
 - 禁止 force push、改写已推送历史；不要提交 `config.json`、`dist/`、生成图片。
 
 ## 审阅清单

@@ -47,11 +47,15 @@
 
 ## 分支与版本
 
+本仓库采用**主干开发**：`main` 是主干兼默认分支，所有变更通过短生命周期分支 + PR 进入。
+
 | 对象 | 规则 |
 | --- | --- |
-| 开发分支 | `dev` |
-| 发布分支 | `main`，只接受 `dev` 快进合并 |
-| 功能分支 | `feat/<skill-name>-<要点>`，仅在不便直推 `dev` 时使用 |
+| 主干 / 默认分支 | `main`，只接受 PR 合并；需要 1 个协作者批准、CI 全绿、分支为最新 |
+| 功能分支 | `feat/<skill-name>-<要点>`、`fix/<要点>`、`docs/<要点>`，从 `main` 切出，合并后删除 |
+| 合并方式 | Squash 或 rebase，保持线性历史；禁止 merge commit |
+| 保护规则 | 禁止 force push 与删除；管理员可绕过（仅用于紧急修复，并在 PR 中说明） |
+| 历史分支 | `dev` 已冻结，不再接收新提交；新工作一律从 `main` 切分支 |
 | 标签 | `v<major>.<minor>.<patch>`，打在 `main`，与 `VERSION` 一致 |
 | 版本推进 | 新增 Skill 或结构变更 → minor；修 bug → patch；破坏性改名 → major |
 | 版本写入 | 只改 `VERSION` 与 `CHANGELOG.md`；构建时注入 frontmatter，不手写平台版本号 |
