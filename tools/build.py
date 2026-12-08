@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Build per-agent skill packages from the shared sources under skills/.
+"""Build per-agent skill packages from skills/<scope>/<skill>/.
+
+Scope rules:
+  skills/common/<skill>/      -> shipped to every agent
+  skills/<agent-id>/<skill>/  -> shipped only to that agent
 
 Layout:
-  skills/<skill>/                 platform-neutral source of truth
-  skills/<skill>/platforms/       per-agent fragments (appendix + extra files)
-  agents.json                     agent registry (frontmatter extras, file mappings, install paths)
-  dist/<agent>/<skill>/           generated package
+  skills/<scope>/<skill>/              source of truth (neutral, or agent-specific)
+  skills/<scope>/<skill>/platforms/    appendix + extra files, applied at build time
+  agents.json                          agent registry (frontmatter extras, install paths)
+  dist/<agent>/<skill>/                generated package
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
 DIST_DIR = ROOT / "dist"
 REGISTRY = ROOT / "agents.json"
+COMMON_SCOPE = "common"
 
 
 def load_registry() -> dict:
@@ -38,9 +43,7 @@ def split_frontmatter(text: str) -> tuple[list[str], str]:
 def parse_frontmatter(block: list[str]) -> dict[str, str]:
     data: dict[str, str] = {}
     for raw in block:
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        if ":" not in raw:
+        if not raw.strip() or raw.lstrip().startswith("#") or ":" not in raw:
             continue
         key, value = raw.split(":", 1)
         data[key.strip()] = value.strip().strip('"')
@@ -67,8 +70,7 @@ def render_skill_md(source: Path, appendix: Path | None, extras: dict[str, str])
 
 
 def build_skill(skill_dir: Path, agent: dict, ignore: set[str]) -> Path:
-    name = skill_dir.name
-    out = DIST_DIR / agent["id"] / name
+    out = DIST_DIR / agent["id"] / skill_dir.name
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -83,8 +85,10 @@ def build_skill(skill_dir: Path, agent: dict, ignore: set[str]) -> Path:
 
     platform_dir = skill_dir / "platforms"
     appendix = platform_dir / agent["appendix"] if agent.get("appendix") else None
-    extras = dict(agent.get("frontmatter", {}))
-    (out / "SKILL.md").write_text(render_skill_md(skill_dir / "SKILL.md", appendix, extras), encoding="utf-8")
+    (out / "SKILL.md").write_text(
+        render_skill_md(skill_dir / "SKILL.md", appendix, dict(agent.get("frontmatter", {}))),
+        encoding="utf-8",
+    )
 
     for mapping in agent.get("files", []):
         src = platform_dir / mapping["from"]
@@ -97,19 +101,34 @@ def build_skill(skill_dir: Path, agent: dict, ignore: set[str]) -> Path:
     return out
 
 
+def iter_scoped_skills(agent_ids: set[str]):
+    """Yield (scope, skill_dir) for every skill under a valid scope directory."""
+    for scope_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
+        scope = scope_dir.name
+        if scope != COMMON_SCOPE and scope not in agent_ids:
+            print(f"skip unknown scope directory: skills/{scope}", file=sys.stderr)
+            continue
+        for skill_dir in sorted(p for p in scope_dir.iterdir() if p.is_dir() and (p / "SKILL.md").exists()):
+            yield scope, skill_dir
+
+
 def main() -> int:
     registry = load_registry()
+    agents = registry["agents"]
+    agent_ids = {a["id"] for a in agents}
     ignore = set(registry.get("defaultSkillIgnore", []))
 
-    skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
-    if not skill_dirs:
+    built = 0
+    for scope, skill_dir in iter_scoped_skills(agent_ids):
+        targets = agents if scope == COMMON_SCOPE else [a for a in agents if a["id"] == scope]
+        for agent in targets:
+            out = build_skill(skill_dir, agent, ignore)
+            print(f"{agent['id']:<10} {scope + '/' + skill_dir.name:<34} -> {out.relative_to(ROOT)}")
+            built += 1
+
+    if built == 0:
         print("no skills found under skills/", file=sys.stderr)
         return 1
-
-    for skill_dir in skill_dirs:
-        for agent in registry["agents"]:
-            out = build_skill(skill_dir, agent, ignore)
-            print(f"{agent['id']:<10} {skill_dir.name:<24} -> {out.relative_to(ROOT)}")
     return 0
 
 
