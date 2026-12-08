@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a PNG image through an OpenAI-compatible image gateway."""
+"""Generate a PNG image through the official OpenAI Images API."""
 
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ import urllib.request
 from pathlib import Path
 
 
-DEFAULT_BASE_URL = ""
-DEFAULT_MODEL = "gpt-image-2.6"
+DEFAULT_BASE_URL = "https://api.openai.com/v1"
+DEFAULT_MODEL = "gpt-image-2"
 DEFAULT_SIZE = "1024x1024"
-DEFAULT_RESPONSE_FORMAT = "b64_json"
+DEFAULT_RESPONSE_FORMAT = ""
 PLACEHOLDER_API_KEY = "YOUR_API_KEY"
 DEFAULT_CONFIG = {
     "base_url": DEFAULT_BASE_URL,
@@ -35,7 +35,7 @@ DEFAULT_CONFIG = {
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = SKILL_ROOT / "config.json"
 ORIGINAL_GETADDRINFO = socket.getaddrinfo
-USER_AGENT = "DoubaoImageSkill/1.0"
+USER_AGENT = "LineeksDesignSkill/1.0"
 GENERATION_RETRY_DELAYS = (5, 15)
 
 
@@ -50,12 +50,12 @@ class HTTPStatusError(RuntimeError):
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate an image through an OpenAI-compatible image gateway.")
+    parser = argparse.ArgumentParser(description="Generate an image through the official OpenAI Images API.")
     parser.add_argument("--prompt", help="Image prompt. On Windows prefer --prompt-file for non-ASCII text.")
     parser.add_argument("--prompt-file", help="Path to a UTF-8 text file holding the prompt. Takes precedence over --prompt.")
     parser.add_argument("--output", help="PNG output path.")
     parser.add_argument("--size", help=f"Image size. Defaults to config default_size or {DEFAULT_SIZE}.")
-    parser.add_argument("--response-format", help=f"Image response format. Defaults to config or {DEFAULT_RESPONSE_FORMAT}.")
+    parser.add_argument("--response-format", help="Optional response format; leave empty for official GPT Image models.")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to config.json.")
     parser.add_argument("--diagnose", action="store_true", help="Run network/config diagnostics without generating.")
     parser.add_argument("--use-system-proxy", action="store_true", help="Use OS/env proxy settings for this run.")
@@ -73,7 +73,10 @@ def write_demo_config(path: Path) -> None:
 def load_config(path: Path) -> dict:
     if not path.exists():
         write_demo_config(path)
-        raise RuntimeError(f"Created demo config at {path}. Edit api_key in config.json and run again.")
+        if not os.environ.get("OPENAI_API_KEY", "").strip():
+            raise RuntimeError(
+                f"Created a config template at {path}. Set api_key or OPENAI_API_KEY and run again."
+            )
 
     try:
         config = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -83,15 +86,21 @@ def load_config(path: Path) -> dict:
     if not isinstance(config, dict):
         raise RuntimeError(f"Config file {path} must contain a JSON object.")
 
+    config = dict(config)
+
     api_key = str(config.get("api_key", "")).strip()
     if not api_key or api_key == PLACEHOLDER_API_KEY:
-        raise RuntimeError(f"Missing API key. Edit api_key in config file: {path}")
+        api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            f"Missing API key. Set api_key in {path} or export OPENAI_API_KEY."
+        )
+    config["api_key"] = api_key
 
     base_url = str(config.get("base_url", "")).strip()
     if not base_url:
-        raise RuntimeError(
-            f"Missing base_url. Set base_url (gateway /v1 endpoint) in config file: {path}"
-        )
+        base_url = os.environ.get("OPENAI_BASE_URL", "").strip()
+    config["base_url"] = (base_url or DEFAULT_BASE_URL).rstrip("/")
 
     return config
 
@@ -189,31 +198,29 @@ def format_http_error(status_code: int, body: str) -> str:
     except json.JSONDecodeError:
         pass
 
-    if status_code == 403 and "GPT-IMAGE-2" in message:
-        return (
-            "Connected to the image gateway, but the API key is forbidden for the requested model group. "
-            f"Gateway returned HTTP 403: {message or body}"
-        )
+    detail = message or body
 
     if status_code == 401:
-        return f"Connected to the image gateway, but authentication failed. HTTP 401: {message or body}"
-
-    if status_code == 503 and "no available compatible accounts" in message.lower():
+        return f"OpenAI authentication failed. Check OPENAI_API_KEY or api_key in config.json. HTTP 401: {detail}"
+    if status_code == 403:
+        return f"OpenAI denied access to the requested model. Check your account permissions. HTTP 403: {detail}"
+    if status_code == 404:
         return (
-            "The gateway is reachable and the API key is accepted, but no compatible image-generation "
-            f"account is available for the requested model right now. HTTP 503: {message or body} "
-            "Retry later or enable another compatible image model/account."
+            "OpenAI endpoint or model not found. Check base_url and the model name in config.json. "
+            f"HTTP 404: {detail}"
         )
+    if status_code == 429:
+        return f"OpenAI rate limit or quota exceeded. Retry later or check your plan. HTTP 429: {detail}"
 
-    return f"HTTP {status_code} from the image gateway: {body}"
+    return f"HTTP {status_code} from the OpenAI Images API: {detail}"
 
 
 def format_url_error(exc: urllib.error.URLError) -> str:
     text = str(exc)
     if "10061" in text or "ConnectionRefusedError" in text or "actively refused" in text or "refused" in text:
         return (
-            "Network connection was refused. On Windows this is commonly caused by a stale local proxy. "
-            "This script uses system proxy by default and can retry direct when fallback_to_direct is true. "
+            "Network connection to the OpenAI API was refused. On Windows this is commonly caused by a stale local proxy. "
+            "This script uses the system proxy by default and can retry direct when fallback_to_direct is true. "
             "Check config proxy/use_system_proxy if this repeats. "
             f"Original error: {text}"
         )
@@ -366,7 +373,7 @@ def run_diagnostics(
     force_ipv4: bool,
     use_system_proxy: bool,
 ) -> int:
-    base_url = str(config.get("base_url", DEFAULT_BASE_URL)).strip().rstrip("/")
+    base_url = str(config.get("base_url") or DEFAULT_BASE_URL).strip().rstrip("/")
     parsed = urllib.parse.urlparse(base_url)
     host = parsed.hostname or ""
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
@@ -436,7 +443,7 @@ def generate_image_bytes(
     size: str,
 ) -> bytes:
     api_key = str(config["api_key"]).strip()
-    base_url = str(config.get("base_url", DEFAULT_BASE_URL)).strip().rstrip("/")
+    base_url = str(config.get("base_url") or DEFAULT_BASE_URL).strip().rstrip("/")
     model = str(config.get("model", DEFAULT_MODEL)).strip() or DEFAULT_MODEL
     payload = {
         "model": model,
@@ -458,7 +465,7 @@ def generate_image_bytes(
                 raise
             delay = retry_delay_seconds(exc.retry_after, GENERATION_RETRY_DELAYS[attempt])
             print(
-                f"Gateway returned HTTP {exc.status_code}; retrying image generation in {delay}s "
+                f"OpenAI returned HTTP {exc.status_code}; retrying image generation in {delay}s "
                 f"(attempt {attempt + 2}/{len(GENERATION_RETRY_DELAYS) + 1}).",
                 file=sys.stderr,
             )

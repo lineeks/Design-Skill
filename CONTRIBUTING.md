@@ -15,59 +15,63 @@ python3 -m venv .venv
 提交前跑一遍：
 
 ```powershell
-python tools/build.py
 python tools/check.py
 python -m pytest
 python -m ruff check tools tests
 ```
 
-`check.py` 同时校验源目录（名称、ASCII 文件名、附录归属、密钥）与 `dist/` 产物，所以必须先 build。
+`check.py` 只校验 `skills/` 源目录；没有构建步骤，也不需要先 build。
 
-## 选投放范围
+## Skill 目录
 
-| 条件 | 放哪里 |
-| --- | --- |
-| Skill 能在所有平台跑，正文不需要平台分支 | `skills/common/<skill>/` |
-| 只有某个平台能跑，或交付方式与通用版本质不同 | `skills/<agent-id>/<skill>/` |
-| 同一个 Skill 只是平台说明不同 | 留在 `common`，写 `platforms/<agent>.appendix.md` |
+所有 Skill 直接放在 `skills/<skill-name>/`，没有 `common/` 或平台 scope：
 
-平台 id：`doubao`、`codex`、`claude`、`workbuddy`。
+```
+skills/<skill-name>/
+  SKILL.md              # 英文，标准 frontmatter
+  scripts/              # 确定性逻辑，只用标准库
+  references/           # 可选，按需加载的文档
+  assets/               # 可选，模板与静态资源
+  config.example.json   # 可选，配置模板
+```
+
+平台差异写进正文的自适应说明，不要建 `platforms/`、`agents/` 或平台副本。安装脚本只复制目录，运行必需文件必须直接放在 Skill 内。
 
 ## 新增 Skill
 
 ```powershell
-python tools/new-skill.py my-skill --description "一句话说明能力与触发场景"
-python tools/new-skill.py card-render --scope doubao --description "Render cards on Doubao."
+python tools/new-skill.py my-skill --description "What it does and when to use it."
 ```
 
-脚手架会从 [`tools/template/SKILL.md`](tools/template/SKILL.md) 建出 `skills/<scope>/<name>/SKILL.md`。然后：
+脚手架会从 [`tools/template/SKILL.md`](tools/template/SKILL.md) 建出 `skills/<name>/SKILL.md`。然后：
 
 1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚，正文不再写「何时使用」章节。
 2. **放确定性逻辑**到 `scripts/`，只用 Python 标准库；配置模板 `config.example.json` 放在 Skill 根目录。
-3. **写平台差异**到 `platforms/<agent-id>.appendix.md`，不要把平台工具名、交付语法写进正文。附录不能放运行必需文件：直装会删除 `platforms/`。
-4. **登记平台差异字段**（按需）：`tools/agents.json` 的 `frontmatter` 支持 `$VERSION` 占位；`files` 可把 `platforms/` 里的文件映射到包内目标路径。
-5. **校验并提交**：
+3. **交付方式自适应**：正文按平台能力给出优先级（富媒体卡片 → 附件/图片块 → 本地预览 → 绝对路径），不要写平台分支或平台工具名。
+4. **校验并提交**：
 
 ```powershell
-python tools/build.py
 python tools/check.py
 python -m pytest
 ```
 
 ## 语言与命名
 
-- `skills/common/` 下的 Skill 正文与平台附录用英文；仓库文档、提交信息可中文。
+- 所有 Skill 正文、frontmatter、脚本、脚本注释与错误信息用英文。
+- 仓库文档可用中文或英文；README 保持中英文两版。
+- 提交信息、PR 标题/描述与代码注释用英文。
 - 文件名一律 ASCII，小写短横线，禁止空格与中文名；规则见 [`docs/naming.md`](docs/naming.md)。
-- 一个 Skill 一个目录；frontmatter 只写 `name`、`description`、`license`（可选 `compatibility`），平台字段由 `tools/agents.json` / 构建注入。
+- 一个 Skill 一个目录；frontmatter 只写 `name`、`description`、可选 `license` / `compatibility` / `metadata` / `allowed-tools`。
 
-## 直装与构建行为
+## 安装行为
 
-两条投放路径必须同时成立：
+`tools/install.ps1` / `tools/install.sh` 只做目录复制：
 
-- **直装**：复制源目录 → 追加 `platforms/<agent>.appendix.md` → 删除 `platforms/`。
-- **构建**：复制到 `dist/<agent>/<skill>/` → 注入平台 frontmatter 与 `version` → 追加附录。
+- 复制 `skills/<name>/` 到目标平台目录；
+- 不追加附录、不改写 `SKILL.md`、不生成 `dist/`；
+- 复制后清掉本地 `config.json`、遗留的 `platforms/` 与 `__pycache__/`，避免把密钥或旧结构带到安装目录。
 
-因此正文必须自足；只写在附录里的内容只会在直装和构建后出现，手工 `cp` 不会带上。
+手工等价：`cp -R skills/<name> ~/.claude/skills/`。
 
 ## 分支与合并
 
@@ -78,10 +82,10 @@ python -m pytest
 ```powershell
 git switch main
 git pull
-git switch -c feat/<skill>-<要点>
+git switch -c feat/<skill>-<topic>
 ```
 
-2. 提交前跑 build、check、pytest、ruff（见上文）。
+2. 提交前跑 check、pytest、ruff（见上文）。
 3. 推送并开 PR：`gh pr create`。
 4. PR 需要 **1 个协作者批准**、6 项 CI 全部通过、分支为最新；用 **Squash** 合并以保持线性历史，合并后删除分支。
 5. `dev` 已删除；历史提交仍保留在 `main` 历史中，新工作从 `main` 切分支。
@@ -89,15 +93,16 @@ git switch -c feat/<skill>-<要点>
 
 ## 提交与发布
 
-- 格式：`<type>(<scope>): <摘要>`，`type` 取 `feat/fix/refactor/docs/chore/test`；一次提交只做一件事。
+- 格式：`<type>(<scope>): <summary>`，英文摘要；`type` 取 `feat/fix/refactor/docs/chore/test`；一次提交只做一件事。
 - 版本：结构变更或新增 Skill → minor，修 bug → patch，破坏性改名 → major；同时更新 [`VERSION`](VERSION) 与 [`CHANGELOG.md`](CHANGELOG.md)。
 - 发布：合并后在 `main` 上打 `v<VERSION>` tag，并按需从 CHANGELOG 生成 GitHub Release。
-- 禁止 force push、改写已推送历史；不要提交 `config.json`、`dist/`、生成图片。
+- 禁止 force push、改写已推送历史；不要提交 `config.json` 或生成图片。
 
 ## 审阅清单
 
 - [ ] `SKILL.md` 的 `name` 等于目录名，`description` 覆盖触发与不触发场景。
-- [ ] 正文没有平台分支；平台差异在附录，运行必需文件不在 `platforms/`。
+- [ ] Skill 全部英文、平台中立；没有 `platforms/`、`agents/` 或平台分支。
 - [ ] 新增/修改的脚本有测试，`pytest` 与 `ruff` 通过。
-- [ ] `build.py` 与 `check.py` 通过，`dist/` 未入库。
+- [ ] `python tools/check.py` 通过；没有提交 `config.json`。
 - [ ] 版本与 CHANGELOG 已更新；文件名 ASCII。
+- [ ] 提交信息与 PR 描述为英文。

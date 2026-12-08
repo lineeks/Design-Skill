@@ -1,12 +1,12 @@
 # Agent install index
 
-Machine-facing install index for this repository. Read it, then act; there is no build step.
+Machine-facing install index for this repository. Read it, then act; there is no build step and no appendix.
 
 ## Skills
 
-| Skill | Scope | Directory |
-| --- | --- | --- |
-| `lineeks-gpt-image-2` | `common` (all platforms) | `skills/common/lineeks-gpt-image-2` |
+| Skill | Directory |
+| --- | --- |
+| `lineeks-gpt-image-2` | `skills/lineeks-gpt-image-2` |
 
 ## 1. Get the repository
 
@@ -31,18 +31,18 @@ Platform ids: `claude`, `codex`, `workbuddy`, `doubao` (Doubao is Windows-only).
 ./tools/install.sh <id>
 ```
 
-`all` installs every skill into every platform present on the machine. The scripts copy the skill, append `platforms/<id>.appendix.md` to `SKILL.md`, then remove `platforms/`. A plain `cp` does not append the appendix.
+`all` installs every skill into every platform present on the machine. The scripts copy `skills/<name>/` exactly; they do not rewrite `SKILL.md` or append platform text. A plain `cp -R skills/<name> <target>` is equivalent.
 
 ## 4. Verify
 
-- The installed `SKILL.md` ends with `## Platform adaptation: <platform>`.
-- The installed directory has no `platforms/` and no `config.json`.
-- The script exists, for example `scripts/generate_image.py`.
+- The installed `SKILL.md` is identical to `skills/lineeks-gpt-image-2/SKILL.md`.
+- The installed directory has no `config.json`, no `platforms/`, and no `agents/`.
+- The script exists at `scripts/generate_image.py`.
 
 ## 5. Finish
 
 1. Tell the user where the skill was installed.
-2. Remind the user to copy `config.example.json` to `config.json` and fill `base_url` and `api_key`.
+2. Remind the user to copy `config.example.json` to `config.json` and fill `api_key`, or export `OPENAI_API_KEY`. The default endpoint is `https://api.openai.com/v1`.
 3. Doubao needs a session restart before the skill metadata reloads.
 
 ## Target directories

@@ -1,19 +1,19 @@
 ---
 name: lineeks-gpt-image-2
-description: Generate images with GPT-image-2 series models through an OpenAI-compatible gateway using a bundled Python script. One PNG per request, with proxy fallback and connectivity diagnostics. Use when the user names GPT-image-2 / gpt-image-2.6 models or asks to call a specific OpenAI-compatible image gateway; do not fall back to the platform's built-in image generation for these requests.
+description: Generate images through OpenAI's official Images API (GPT-image-2 series) with a bundled Python script. One PNG per request, with proxy fallback and connectivity diagnostics. Use when the user names GPT-image-2 / gpt-image-2 models or asks for OpenAI's official image API; do not fall back to the platform's built-in image generation for these requests.
 license: Apache-2.0
-compatibility: Requires Python 3 and network access to an OpenAI-compatible images gateway; credentials live in config.json next to SKILL.md.
+compatibility: Requires Python 3 and network access to api.openai.com; set OPENAI_API_KEY or api_key in config.json.
 ---
 
 # GPT-image-2 image generation
 
-Calls `POST {base_url}/images/generations`, one image per request, billed by the gateway.
+Calls the official OpenAI Images API (`POST https://api.openai.com/v1/images/generations`), one image per request, billed by OpenAI.
 
 ## Scope
 
-- Use when the user names a GPT-image-2 series model, or explicitly asks for an OpenAI-compatible image gateway.
+- Use when the user names a GPT-image-2 series model, or explicitly asks for OpenAI's official image API.
 - Do not use when the user simply says "draw me a picture": that goes to the platform's built-in image generation. Never call both for one request.
-- The API key lives only in `<skill_dir>/config.json`. It must never appear in prompts, output file names, logs, replies, or commits.
+- The API key lives only in `<skill_dir>/config.json` or the `OPENAI_API_KEY` environment variable. It must never appear in prompts, output file names, logs, replies, or commits.
 
 ## Layout
 
@@ -34,11 +34,11 @@ If `config.json` is missing, copy `config.example.json` and rename it (running t
 
 ```json
 {
-  "base_url": "https://your-gateway.example.com/v1",
+  "base_url": "https://api.openai.com/v1",
   "api_key": "YOUR_API_KEY",
-  "model": "gpt-image-2.6",
+  "model": "gpt-image-2",
   "default_size": "1024x1024",
-  "response_format": "b64_json",
+  "response_format": "",
   "force_ipv4": true,
   "use_system_proxy": true,
   "fallback_to_direct": true,
@@ -46,9 +46,10 @@ If `config.json` is missing, copy `config.example.json` and rename it (running t
 }
 ```
 
-- `base_url` has no default. Set the gateway's `/v1` endpoint; a missing value fails with `Missing base_url` instead of a silent 404.
-- Without a usable `api_key` the script fails with `Missing API key`. Do not call it in that state; tell the user which field to fill.
-- Models: `gpt-image-2.6` (default), `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-4k`.
+- `base_url` defaults to the official endpoint. Leave it as is unless you need a proxy or a compatible endpoint.
+- Set `api_key` in `config.json`, or export `OPENAI_API_KEY`. A non-placeholder `api_key` wins; otherwise the environment variable is used.
+- `model` must be an image model available to your OpenAI account. The default is `gpt-image-2`.
+- Leave `response_format` empty for official GPT Image models. Set it only when the endpoint requires a specific format.
 
 ## Workflow
 
@@ -75,7 +76,7 @@ python "<skill_dir>/scripts/generate_image.py" --diagnose
 | Landscape 16:9, 3:2, 4:3, 1.91:1, banner | `1536x1024` |
 | Portrait 4:5, 3:4, 2:3, 9:16, poster, cover | `1024x1536` |
 
-The endpoint normally supports only these three sizes. For extreme ratios (1:3, 3:1), use the closest size and say that the ratio is approximate; if the gateway rejects a size, fall back to `1024x1024`.
+The official API normally supports these three sizes. For extreme ratios (1:3, 3:1), use the closest size and say that the ratio is approximate; if the API rejects a size, fall back to `1024x1024`.
 
 ## Multiple images
 
@@ -85,11 +86,11 @@ One request returns one image. For N images, call the script N times with a numb
 
 | Symptom | Action |
 | --- | --- |
-| `Missing base_url` / `Missing API key` | Fill the field in `config.json` |
-| HTTP 401 | Key is invalid or revoked; use another token |
-| HTTP 403 mentioning GPT-image-2 | Token has no access to this model group |
-| HTTP 404 | `base_url` is wrong (missing or extra `/v1`), or the gateway does not expose `/images/generations` |
-| HTTP 503 `No available compatible accounts` | Gateway has no upstream account right now; the script already backs off and retries. Changing proxy or key will not help |
+| `Missing API key` | Set `api_key` in `config.json` or export `OPENAI_API_KEY` |
+| HTTP 401 | Key is invalid or revoked; use another key |
+| HTTP 403 | The key or account cannot access the requested model |
+| HTTP 404 | `base_url` or `model` is wrong; check both |
+| HTTP 429 | Rate limit or quota; wait and retry, or check the account plan |
 | `WinError 10061` | Local system proxy is stale; keep `fallback_to_direct` or pass `--no-system-proxy` |
 | DNS resolution failure | Keep `use_system_proxy: true`; fix the proxy itself first |
 | Response has `url` but no `b64_json` | The script downloads it; same-domain URLs get the Bearer header |
@@ -98,11 +99,11 @@ One request returns one image. For N images, call the script N times with a numb
 
 ## Delivering the result
 
-After generation, give the user the absolute path from `preview_path`, plus the size, ratio, and where the file was saved. Choose the presentation that fits the platform:
+After generation, give the user the absolute path from `preview_path`, plus the size, ratio, and where the file was saved. Prefer the richest presentation the platform supports:
 
 - Rich media cards: `<RichMediaCard>{"refs":["<absolute path>"]}</RichMediaCard>`
 - Image attachment / image block: attach the generated image and state its file name and absolute path
 - Local image preview: hand `preview_path` to the preview capability
 - Text-only channel: give the absolute path, and copy the file into the current working directory if the user needs it there
 
-Do not rename or overwrite existing image files, and do not reuse one prompt to produce "several different" images.
+Reply in the language the user writes in. Group several images in one message when the channel supports it. Do not rename or overwrite existing image files, do not paste the API key, and do not reuse one prompt to produce "several different" images.

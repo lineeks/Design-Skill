@@ -1,16 +1,15 @@
-## 变更内容
+## What changed
 
-<!-- 一句话说明改了什么、为什么 -->
+<!-- One sentence on what changed and why. -->
 
-## 验证
+## Verification
 
-- [ ] `python tools/build.py`
 - [ ] `python tools/check.py`
 - [ ] `python -m pytest`
 - [ ] `python -m ruff check tools tests`
-- [ ] CI 6 项检查全绿，分支已是最新
-- [ ] 涉及文档时已检查相对链接
+- [ ] All 6 CI checks are green and the branch is up to date
+- [ ] Relative links checked when docs changed
 
-## 备注
+## Notes
 
-<!-- 平台差异、发布影响、管理员绕过原因等 -->
+<!-- Platform differences, release impact, admin-bypass reason, etc. -->

@@ -10,7 +10,7 @@
       "description": "Design skills maintained by Lineeks; currently GPT-image-2 image generation.",
       "source": "./",
       "strict": false,
-      "skills": ["./skills/common"]
+      "skills": ["./skills"]
     }
   ]
 }
