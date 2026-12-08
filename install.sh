@@ -24,9 +24,10 @@ fi
 agents=()
 if [[ "$AGENT" == "all" ]]; then agents=(codex claude workbuddy); else agents=("$AGENT"); fi
 
-for scope_dir in "$REPO"/skills/*/; do
+# 顺序固定：common 先行，平台专属同名 Skill 覆盖 common
+for scope in common "${agents[@]}"; do
+  scope_dir="$REPO/skills/$scope"
   [[ -d "$scope_dir" ]] || continue
-  scope="$(basename "$scope_dir")"
   for a in "${agents[@]}"; do
     if [[ "$scope" != "common" && "$scope" != "$a" ]]; then continue; fi
     dest="${TARGETS[$a]:-}"

@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = ROOT / "dist"
+SKILLS_DIR = ROOT / "skills"
 REGISTRY = ROOT / "agents.json"
 
 
@@ -54,11 +55,18 @@ def main() -> int:
                 problems.append(f"{pkg}: frontmatter missing name")
             if not fm.get("description"):
                 problems.append(f"{pkg}: frontmatter missing description")
+            if fm.get("name") and fm["name"] != pkg.name:
+                problems.append(f"{pkg}: frontmatter name '{fm['name']}' != directory '{pkg.name}'")
             for key in agent.get("frontmatter", {}):
                 if key not in fm:
                     problems.append(f"{pkg}: frontmatter missing platform field {key}")
-            if agent.get("appendix") and "## 平台适配" not in text:
-                problems.append(f"{pkg}: appendix not applied")
+            if agent.get("appendix"):
+                src_agent = SKILLS_DIR / agent["id"] / pkg.name
+                src_common = SKILLS_DIR / "common" / pkg.name
+                src = src_agent if src_agent.exists() else src_common
+                expects_appendix = (src / "platforms" / agent["appendix"]).exists() if src.exists() else True
+                if expects_appendix and "## 平台适配" not in text:
+                    problems.append(f"{pkg}: appendix not applied")
             for mapping in agent.get("files", []):
                 if not (pkg / mapping["to"]).exists():
                     problems.append(f"{pkg}: missing mapped file {mapping['to']}")

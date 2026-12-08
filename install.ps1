@@ -1,5 +1,5 @@
 # 直接安装（不构建）：按 skills/<scope>/ 的投放规则复制到各平台技能目录
-# scope 为 common 时装到所有平台；scope 为平台 id 时只装该平台
+# 顺序固定为 common 先行，平台专属同名 Skill 覆盖 common
 param(
   [ValidateSet("doubao", "codex", "claude", "workbuddy", "all")]
   [string]$Agent = "all",
@@ -14,14 +14,18 @@ $targets = @{
   workbuddy = "$env:USERPROFILE\.workbuddy\skills"
 }
 
-$selected = if ($Agent -eq "all") { @($targets.Keys) } else { @($Agent) }
+$agentOrder = @("doubao", "codex", "claude", "workbuddy")
+$selected = if ($Agent -eq "all") { $agentOrder } else { @($Agent) }
+$scopes = @("common") + $agentOrder
 
-foreach ($scopeDir in Get-ChildItem (Join-Path $Repo "skills") -Directory) {
-  $scope = $scopeDir.Name
+foreach ($scope in $scopes) {
+  $scopeDir = Join-Path (Join-Path $Repo "skills") $scope
+  if (-not (Test-Path $scopeDir)) { continue }
+
   $agentsForScope = if ($scope -eq "common") { $selected } else { $selected | Where-Object { $_ -eq $scope } }
   if (-not $agentsForScope) { continue }
 
-  $skills = Get-ChildItem $scopeDir.FullName -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }
+  $skills = Get-ChildItem $scopeDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }
   foreach ($s in $skills) {
     foreach ($a in $agentsForScope) {
       $dest = $targets[$a]

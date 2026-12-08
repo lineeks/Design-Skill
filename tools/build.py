@@ -101,25 +101,35 @@ def build_skill(skill_dir: Path, agent: dict, ignore: set[str]) -> Path:
     return out
 
 
-def iter_scoped_skills(agent_ids: set[str]):
-    """Yield (scope, skill_dir) for every skill under a valid scope directory."""
-    for scope_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
-        scope = scope_dir.name
-        if scope != COMMON_SCOPE and scope not in agent_ids:
-            print(f"skip unknown scope directory: skills/{scope}", file=sys.stderr)
+def iter_scoped_skills(agent_ids: list[str]):
+    """Yield (scope, skill_dir). Order is fixed: common first, then agent dirs.
+
+    Building in this order means a platform-specific skill with the same name
+    overwrites the common one in that platform's dist package.
+    """
+    ordered = [COMMON_SCOPE] + list(agent_ids)
+    for scope in ordered:
+        scope_dir = SKILLS_DIR / scope
+        if not scope_dir.is_dir():
             continue
         for skill_dir in sorted(p for p in scope_dir.iterdir() if p.is_dir() and (p / "SKILL.md").exists()):
             yield scope, skill_dir
+
+    known = set(ordered)
+    for scope_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
+        if scope_dir.name not in known:
+            print(f"skip unknown scope directory: skills/{scope_dir.name}", file=sys.stderr)
 
 
 def main() -> int:
     registry = load_registry()
     agents = registry["agents"]
-    agent_ids = {a["id"] for a in agents}
+    agent_order = [a["id"] for a in agents]
+    agent_ids = set(agent_order)
     ignore = set(registry.get("defaultSkillIgnore", []))
 
     built = 0
-    for scope, skill_dir in iter_scoped_skills(agent_ids):
+    for scope, skill_dir in iter_scoped_skills(agent_order):
         targets = agents if scope == COMMON_SCOPE else [a for a in agents if a["id"] == scope]
         for agent in targets:
             out = build_skill(skill_dir, agent, ignore)
