@@ -1,0 +1,71 @@
+# AGENTS.md
+
+Machine-facing instructions for any coding agent that clones this repository.
+
+## What this repo is
+
+A collection of design-related agent skills. `skills/<skill-name>/` is the single source of truth and is **directly usable by every supported platform without a build step**.
+
+## Layout
+
+```
+skills/<skill-name>/
+  SKILL.md          # frontmatter: name + description (+ optional platform metadata)
+  agents/openai.yaml# Codex metadata (harmless elsewhere)
+  scripts/          # deterministic code the skill runs
+  config.example.json
+  platforms/        # OPTIONAL per-platform appendix, only used by enhanced build
+tools/              # optional build/install/check pipeline
+```
+
+## Install a skill for your platform
+
+Copy the skill directory as-is; no transformation required.
+
+| Platform | Target directory |
+| --- | --- |
+| Doubao Work | `%USERPROFILE%\AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills` |
+| OpenAI Codex | `~/.codex/skills` |
+| Claude Code | `~/.claude/skills` |
+| WorkBuddy | `~/.workbuddy/skills` |
+
+One-liners:
+
+```powershell
+# Windows
+.\install.ps1 -Agent codex            # or claude / workbuddy / doubao / all
+.\install.ps1 -Agent all -DryRun
+```
+
+```bash
+# macOS / Linux
+./install.sh codex                    # or claude / workbuddy / all
+./install.sh all --dry-run
+```
+
+Manual equivalent:
+
+```bash
+git clone --depth 1 https://github.com/lineeks/Lineeks-Design-Skill.git /tmp/lds
+cp -R /tmp/lds/skills/* ~/.claude/skills/      # 换目标平台目录即可
+```
+
+## Enhanced install (optional)
+
+Only needed when a platform wants extra frontmatter fields (WorkBuddy: `version`, `origin`, `display_name`, `description_zh/en`, `visibility`) or a platform appendix appended to `SKILL.md`.
+
+```powershell
+python tools/build.py     # -> dist/<agent>/<skill>/
+python tools/check.py
+python tools/install.py --agents workbuddy
+```
+
+`dist/` is generated output, git-ignored, and never edited by hand. Edit `skills/` and rebuild.
+
+## Conventions
+
+- File names ASCII; prose may be Chinese.
+- One skill = one directory under `skills/`; its `name` in frontmatter equals the directory name.
+- Platform differences go in `platforms/<agent>.appendix.md`, never as inline `if platform` branches in `SKILL.md`.
+- Never commit `config.json` (holds API keys) or generated images.
+- Branches: `dev` for ongoing work, `main` for releases with tags. Do not force push.
