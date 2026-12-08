@@ -30,6 +30,7 @@ Lineeks-Design-Skill/
 │   ├── install.py                 # 构建并安装（含 WorkBuddy 扩展字段）
 │   └── check.py                   # 校验产物
 ├── docs/
+│   ├── naming.md                  # 命名规范（目录/文件/分支/提交）
 │   ├── agents.md                  # 各平台目录约定与差异
 │   └── adding-a-skill.md          # 新增设计 Skill 的步骤
 └── dist/                          # 构建产物，不入库
@@ -39,7 +40,9 @@ Lineeks-Design-Skill/
 
 | Skill | scope | 说明 |
 | --- | --- | --- |
-| `lineeks-gpt-image-2` | `common` | 通过 OpenAI 兼容网关用 gpt-image-2 系列模型出图，本地脚本落盘，支持代理回退与诊断 |
+| `lineeks-gpt-image-2` | `common` + `doubao` | 通过 OpenAI 兼容网关用 gpt-image-2 系列模型出图。`common` 版给 Codex / Claude Code / WorkBuddy；`skills/doubao/` 下的豆包专属版覆盖 `common`，固定卡片交付 |
+
+命名与覆盖规则见 [`docs/naming.md`](docs/naming.md)：`common` 先装，平台专属同名 Skill 覆盖它。
 
 ## 平台支持
 
@@ -112,3 +115,4 @@ python scripts\generate_image.py --diagnose
 - `v0.2.0`：改为 `skills/` + `platforms/` 多平台结构，加入构建与安装工具
 - `v0.3.0`：源目录改为跨平台直接可用（`agents/openai.yaml` 内置、交付方式自适应），新增 `install.ps1` / `install.sh` 与 `AGENTS.md`，构建降级为可选增强
 - `v0.4.0`：`skills/` 按投放范围分区，`common/` 全平台、`<agent-id>/` 平台专属，安装脚本按 scope 自动过滤
+- `v0.5.0`：新增 `docs/naming.md` 命名规范；落地豆包专属版本并固定 `common` 先行、平台专属覆盖的顺序
