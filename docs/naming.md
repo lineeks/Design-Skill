@@ -29,7 +29,7 @@
 | 本地密钥配置 | `config.json`（git 忽略，绝不入库） | — |
 | 输出图片 | `<用途>-<序号>.png`，纯 ASCII | `poster-1.png` |
 | 提示词临时文件 | `prompts/<用途>.txt`（git 忽略） | `prompts/glass-cup.txt` |
-| 版本 | `VERSION`（唯一来源，`MAJOR.MINOR.PATCH`） | `0.6.0` |
+| 版本 | `VERSION`（唯一来源，`MAJOR.MINOR.PATCH`） | `0.7.0` |
 | 变更记录 | `CHANGELOG.md` | — |
 | 许可 | `LICENSE` | — |
 

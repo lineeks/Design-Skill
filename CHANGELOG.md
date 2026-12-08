@@ -7,6 +7,8 @@ Releases are tagged `v<VERSION>` on `main`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Changed
 
 - Flattened the repository to the Agent Skills standard: skills live directly in
