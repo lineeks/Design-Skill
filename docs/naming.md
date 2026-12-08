@@ -55,7 +55,7 @@
 | 功能分支 | `feat/<skill-name>-<要点>`、`fix/<要点>`、`docs/<要点>`，从 `main` 切出，合并后删除 |
 | 合并方式 | Squash 或 rebase，保持线性历史；禁止 merge commit |
 | 保护规则 | 禁止 force push 与删除；管理员可绕过（仅用于紧急修复，并在 PR 中说明） |
-| 历史分支 | `dev` 已冻结，不再接收新提交；新工作一律从 `main` 切分支 |
+| 历史分支 | `dev` 已删除；其提交仍保留在 `main` 历史中，新工作从 `main` 切分支 |
 | 标签 | `v<major>.<minor>.<patch>`，打在 `main`，与 `VERSION` 一致 |
 | 版本推进 | 新增 Skill 或结构变更 → minor；修 bug → patch；破坏性改名 → major |
 | 版本写入 | 只改 `VERSION` 与 `CHANGELOG.md`；构建时注入 frontmatter，不手写平台版本号 |
