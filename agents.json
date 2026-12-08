@@ -24,9 +24,7 @@
       "label": "OpenAI Codex",
       "appendix": "codex.appendix.md",
       "frontmatter": {},
-      "files": [
-        { "from": "codex.openai.yaml", "to": "agents/openai.yaml" }
-      ],
+      "files": [],
       "install": {
         "windows": "%USERPROFILE%\\.codex\\skills",
         "posix": "~/.codex/skills"
