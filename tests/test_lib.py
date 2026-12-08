@@ -29,6 +29,24 @@ def test_parse_frontmatter_ignores_comments_and_blank_lines():
     assert _lib.parse_frontmatter(block) == {"name": "demo", "description": "Demo."}
 
 
+def test_parse_frontmatter_ignores_nested_yaml():
+    block = ["name: demo", "metadata:", "  version: 1", "description: Demo."]
+    assert _lib.parse_frontmatter(block) == {
+        "name": "demo",
+        "metadata": "",
+        "description": "Demo.",
+    }
+
+
+def test_iter_skills_yields_only_directories(tmp_path):
+    skills = tmp_path / "skills"
+    (skills / "alpha").mkdir(parents=True)
+    (skills / "beta").mkdir()
+    (skills / "notes.txt").write_text("not a skill\n", encoding="utf-8")
+
+    assert [path.name for path in _lib.iter_skills(skills)] == ["alpha", "beta"]
+
+
 @pytest.mark.parametrize(
     "name,directory,expected",
     [
@@ -58,12 +76,11 @@ def test_description_rules():
     assert _lib.validate_description("a" * (_lib.MAX_DESCRIPTION_LENGTH + 1))
 
 
-def test_version_token_resolution():
-    agent = {"frontmatter": {"version": "$VERSION", "origin": "custom", "empty": ""}}
-    assert _lib.resolve_agent_extras(agent, "1.2.3") == {
-        "version": "1.2.3",
-        "origin": "custom",
-    }
+def test_frontmatter_keys_are_standard_only():
+    assert _lib.validate_frontmatter_keys({"name": "demo", "description": "Demo."}) == []
+    assert _lib.validate_frontmatter_keys({"name": "demo", "version": "1.0.0"}) == [
+        "non-standard frontmatter field 'version'"
+    ]
 
 
 def test_read_version_rejects_non_semver(tmp_path):
@@ -80,14 +97,3 @@ def test_find_secrets_flags_literals_and_ignores_placeholders():
     assert not _lib.find_secrets('"api_key": "YOUR_API_KEY"')
     assert not _lib.find_secrets('"api_key": "在这里填令牌"')
     assert not _lib.find_secrets('"api_key": ""')
-
-
-def test_appendix_for_only_returns_existing_files(tmp_path):
-    agent = {"appendix": "codex.appendix.md"}
-    assert _lib.appendix_for(tmp_path, agent) is None
-    platforms = tmp_path / "platforms"
-    platforms.mkdir()
-    appendix = platforms / "codex.appendix.md"
-    appendix.write_text("## Platform adaptation\n", encoding="utf-8")
-    assert _lib.appendix_for(tmp_path, agent) == appendix
-    assert _lib.appendix_for(tmp_path, {}) is None

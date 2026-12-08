@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for the skill build, check and install tools.
+"""Shared helpers for the repository's skill validation and scaffolding tools.
 
 Kept dependency-free on purpose: every script here imports this module and runs
 on a stock Python 3 without third-party packages.
@@ -7,22 +7,22 @@ on a stock Python 3 without third-party packages.
 
 from __future__ import annotations
 
-import json
 import re
-import sys
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
 ROOT = TOOLS_DIR.parent
 SKILLS_DIR = ROOT / "skills"
-DIST_DIR = ROOT / "dist"
-REGISTRY = TOOLS_DIR / "agents.json"
 TEMPLATE_DIR = TOOLS_DIR / "template"
 VERSION_FILE = ROOT / "VERSION"
 
-COMMON_SCOPE = "common"
 SKILL_FILE = "SKILL.md"
-VERSION_TOKEN = "$VERSION"
+
+# Agent Skills standard frontmatter fields. Platform-specific fields are not
+# accepted; a skill directory must stay portable across clients.
+ALLOWED_FRONTMATTER_KEYS = frozenset(
+    {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+)
 
 # Lowercase ASCII, hyphen-separated, no leading/trailing/doubled hyphen.
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -42,16 +42,22 @@ class SkillFileError(ValueError):
     """Raised when a SKILL.md file cannot be parsed."""
 
 
-def load_registry(path: Path | None = None) -> dict:
-    return json.loads((path or REGISTRY).read_text(encoding="utf-8-sig"))
-
-
 def read_version(path: Path | None = None) -> str:
-    """Read the single source of truth for the package version."""
+    """Read the single source of truth for the repository version."""
     version = (path or VERSION_FILE).read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"VERSION must be MAJOR.MINOR.PATCH, got {version!r}")
     return version
+
+
+def iter_skills(skills_dir: Path | None = None):
+    """Yield skill directories directly under skills/, sorted by name."""
+    base = skills_dir or SKILLS_DIR
+    if not base.is_dir():
+        return
+    for path in sorted(base.iterdir()):
+        if path.is_dir() and not path.name.startswith("."):
+            yield path
 
 
 def split_frontmatter(text: str) -> tuple[list[str], str]:
@@ -65,10 +71,17 @@ def split_frontmatter(text: str) -> tuple[list[str], str]:
 
 
 def parse_frontmatter(block: list[str]) -> dict[str, str]:
-    """Parse flat `key: value` frontmatter. Nested YAML is not supported."""
+    """Parse top-level flat `key: value` frontmatter.
+
+    Nested YAML (such as a `metadata:` map) is ignored because this repository
+    only reads the standard scalar fields. Values are not full YAML: keep them
+    on one line.
+    """
     data: dict[str, str] = {}
     for raw in block:
         if not raw.strip() or raw.lstrip().startswith("#") or ":" not in raw:
+            continue
+        if raw[:1].isspace():
             continue
         key, value = raw.split(":", 1)
         data[key.strip()] = value.strip().strip('"')
@@ -89,48 +102,12 @@ def read_frontmatter(path: Path) -> dict[str, str]:
     return parse_frontmatter(block)
 
 
-def resolve_agent_extras(agent: dict, version: str) -> dict[str, str]:
-    """Return platform frontmatter extras, substituting the $VERSION token."""
-    extras: dict[str, str] = {}
-    for key, value in (agent.get("frontmatter") or {}).items():
-        resolved = version if value == VERSION_TOKEN else value
-        if resolved not in (None, ""):
-            extras[key] = resolved
-    return extras
-
-
-def ordered_scopes(agent_ids: list[str]) -> list[str]:
-    return [COMMON_SCOPE, *agent_ids]
-
-
-def iter_scoped_skills(skills_dir: Path, agent_ids: list[str]):
-    """Yield (scope, skill_dir), common first, then agent scopes.
-
-    Building/installing in this order lets a platform-specific skill with the
-    same name override the common package for that platform.
-    """
-    ordered = ordered_scopes(agent_ids)
-    for scope in ordered:
-        scope_dir = skills_dir / scope
-        if not scope_dir.is_dir():
-            continue
-        for skill_dir in sorted(
-            p for p in scope_dir.iterdir() if p.is_dir() and (p / SKILL_FILE).exists()
-        ):
-            yield scope, skill_dir
-
-    known = set(ordered)
-    for scope_dir in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
-        if scope_dir.name not in known:
-            print(f"skip unknown scope directory: {scope_dir}", file=sys.stderr)
-
-
-def appendix_for(skill_dir: Path, agent: dict) -> Path | None:
-    name = (agent or {}).get("appendix")
-    if not name:
-        return None
-    path = skill_dir / "platforms" / name
-    return path if path.exists() else None
+def validate_frontmatter_keys(frontmatter: dict[str, str]) -> list[str]:
+    return [
+        f"non-standard frontmatter field '{key}'"
+        for key in frontmatter
+        if key not in ALLOWED_FRONTMATTER_KEYS
+    ]
 
 
 def validate_skill_name(name: str, directory_name: str | None = None) -> list[str]:

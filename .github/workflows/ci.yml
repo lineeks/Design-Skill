@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -24,9 +24,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install tooling
         run: python -m pip install --upgrade pip pytest ruff
-      - name: Build packages
-        run: python tools/build.py
-      - name: Validate source and packages
+      - name: Validate skills
         run: python tools/check.py
       - name: Test tooling
         run: python -m pytest
@@ -44,12 +42,14 @@ jobs:
         run: |
           mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.workbuddy"
           ./tools/install.sh all
-          grep -q "## Platform adaptation: Codex" "$HOME/.codex/skills/lineeks-gpt-image-2/SKILL.md"
-          grep -q "## Platform adaptation: Claude Code" "$HOME/.claude/skills/lineeks-gpt-image-2/SKILL.md"
-          grep -q "## Platform adaptation: WorkBuddy" "$HOME/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md"
-          test -f "$HOME/.codex/skills/lineeks-gpt-image-2/scripts/generate_image.py"
-          test ! -d "$HOME/.claude/skills/lineeks-gpt-image-2/platforms"
-          test ! -f "$HOME/.claude/skills/lineeks-gpt-image-2/config.json"
+          for dir in "$HOME/.codex/skills" "$HOME/.claude/skills" "$HOME/.workbuddy/skills"; do
+            cmp skills/lineeks-gpt-image-2/SKILL.md "$dir/lineeks-gpt-image-2/SKILL.md"
+            test -f "$dir/lineeks-gpt-image-2/scripts/generate_image.py"
+            test ! -e "$dir/lineeks-gpt-image-2/config.json"
+            test ! -d "$dir/lineeks-gpt-image-2/platforms"
+            test ! -d "$dir/lineeks-gpt-image-2/agents"
+          done
+          grep -q "api.openai.com" "$HOME/.claude/skills/lineeks-gpt-image-2/SKILL.md"
 
   install-smoke-windows:
     name: install smoke (windows)
@@ -67,17 +67,27 @@ jobs:
             (Join-Path $fakeHome ".claude"), `
             (Join-Path $fakeHome ".workbuddy"), `
             $doubaoWorkspace | Out-Null
+
           .\tools\install.ps1 -Agent all
-          $codex = Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2\SKILL.md"
-          $doubao = Join-Path $fakeHome "AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills\lineeks-gpt-image-2\SKILL.md"
-          foreach ($check in @(
-            @{ Path = $codex; Pattern = "## Platform adaptation: Codex" },
-            @{ Path = $doubao; Pattern = 'RichMediaCard' }
-          )) {
-            if (-not (Select-String -Quiet -Path $check.Path -Pattern $check.Pattern)) {
-              throw "appendix missing from $($check.Path)"
-            }
+
+          $source = Join-Path $PWD "skills\lineeks-gpt-image-2\SKILL.md"
+          $sourceHash = (Get-FileHash $source).Hash
+          $installedDirs = @(
+            (Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2"),
+            (Join-Path $fakeHome ".claude\skills\lineeks-gpt-image-2"),
+            (Join-Path $fakeHome ".workbuddy\skills\lineeks-gpt-image-2"),
+            (Join-Path $doubaoWorkspace ".user_skills\lineeks-gpt-image-2")
+          )
+          foreach ($dir in $installedDirs) {
+            $skill = Join-Path $dir "SKILL.md"
+            if (-not (Test-Path $skill)) { throw "missing $skill" }
+            if ((Get-FileHash $skill).Hash -ne $sourceHash) { throw "SKILL.md was not copied exactly: $skill" }
+            if (Test-Path (Join-Path $dir "config.json")) { throw "config.json must not be shipped: $dir" }
+            if (Test-Path (Join-Path $dir "platforms")) { throw "platforms/ must not be shipped: $dir" }
+            if (Test-Path (Join-Path $dir "agents")) { throw "agents/ must not be shipped: $dir" }
+            if (-not (Test-Path (Join-Path $dir "scripts\generate_image.py"))) { throw "missing script: $dir" }
           }
-          $installed = Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2"
-          if (Test-Path (Join-Path $installed "platforms")) { throw "platforms/ must not be installed" }
-          if (Test-Path (Join-Path $installed "config.json")) { throw "config.json must not be shipped" }
+          $claudeSkill = Join-Path $fakeHome ".claude\skills\lineeks-gpt-image-2\SKILL.md"
+          if (-not (Select-String -Quiet -Path $claudeSkill -Pattern "api.openai.com")) {
+            throw "installed SKILL.md does not mention the official OpenAI endpoint"
+          }
