@@ -1,13 +1,16 @@
 # 新增一个设计 Skill
 
-## 1. 建目录
+## 1. 选投放范围，建目录
 
 ```powershell
-mkdir skills\<skill-name>
-mkdir skills\<skill-name>\scripts
+# 全平台通用
+mkdir skills\common\<skill-name>\scripts
+
+# 只给某一个平台
+mkdir skills\doubao\<skill-name>
 ```
 
-目录名用 ASCII、小写、短横线分隔，并与 frontmatter `name` 一致。
+目录名用 ASCII、小写、短横线分隔，并与 frontmatter `name` 一致。判据：能跨平台跑就放 `common`，只有一个平台能跑才放 `skills/<agent-id>`。
 
 ## 2. 写 SKILL.md（平台中立）
 

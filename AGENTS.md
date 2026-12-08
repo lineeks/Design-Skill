@@ -4,12 +4,17 @@ Machine-facing instructions for any coding agent that clones this repository.
 
 ## What this repo is
 
-A collection of design-related agent skills. `skills/<skill-name>/` is the single source of truth and is **directly usable by every supported platform without a build step**.
+A collection of design-related agent skills. `skills/<scope>/<skill-name>/` is the single source of truth and is **directly usable by every supported platform without a build step**.
+
+Scope decides who gets it:
+
+- `skills/common/<skill>/` → shipped to every platform
+- `skills/<agent-id>/<skill>/` → shipped only to that agent (`doubao`, `codex`, `claude`, `workbuddy`)
 
 ## Layout
 
 ```
-skills/<skill-name>/
+skills/common/<skill-name>/
   SKILL.md          # frontmatter: name + description (+ optional platform metadata)
   agents/openai.yaml# Codex metadata (harmless elsewhere)
   scripts/          # deterministic code the skill runs
@@ -17,6 +22,8 @@ skills/<skill-name>/
   platforms/        # OPTIONAL per-platform appendix, only used by enhanced build
 tools/              # optional build/install/check pipeline
 ```
+
+Never put runtime-required files in `platforms/`: direct install strips that directory.
 
 ## Install a skill for your platform
 
@@ -47,7 +54,7 @@ Manual equivalent:
 
 ```bash
 git clone --depth 1 https://github.com/lineeks/Lineeks-Design-Skill.git /tmp/lds
-cp -R /tmp/lds/skills/* ~/.claude/skills/      # 换目标平台目录即可
+cp -R /tmp/lds/skills/common/* ~/.claude/skills/   # common 之外只有对应平台目录
 ```
 
 ## Enhanced install (optional)
@@ -65,7 +72,8 @@ python tools/install.py --agents workbuddy
 ## Conventions
 
 - File names ASCII; prose may be Chinese.
-- One skill = one directory under `skills/`; its `name` in frontmatter equals the directory name.
-- Platform differences go in `platforms/<agent>.appendix.md`, never as inline `if platform` branches in `SKILL.md`.
+- One skill = one directory under `skills/<scope>/`; its frontmatter `name` equals the directory name.
+- Put a skill in `skills/common/` unless it genuinely only works on one platform; platform-specific copies belong in `skills/<agent-id>/`.
+- Platform prose differences go in `platforms/<agent>.appendix.md`, never as inline `if platform` branches in `SKILL.md`.
 - Never commit `config.json` (holds API keys) or generated images.
 - Branches: `dev` for ongoing work, `main` for releases with tags. Do not force push.
