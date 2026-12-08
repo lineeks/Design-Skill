@@ -1,0 +1,66 @@
+{
+  "version": "0.2.0",
+  "defaultSkillIgnore": [
+    "platforms",
+    "config.json",
+    "dist",
+    "__pycache__",
+    ".git"
+  ],
+  "agents": [
+    {
+      "id": "doubao",
+      "label": "豆包（Doubao Work）",
+      "appendix": "doubao.appendix.md",
+      "frontmatter": {},
+      "files": [],
+      "install": {
+        "windows": "%USERPROFILE%\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\.user_skills",
+        "posix": ""
+      }
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex",
+      "appendix": "codex.appendix.md",
+      "frontmatter": {},
+      "files": [
+        { "from": "codex.openai.yaml", "to": "agents/openai.yaml" }
+      ],
+      "install": {
+        "windows": "%USERPROFILE%\\.codex\\skills",
+        "posix": "~/.codex/skills"
+      }
+    },
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "appendix": "claude.appendix.md",
+      "frontmatter": { "version": "0.2.0" },
+      "files": [],
+      "install": {
+        "windows": "%USERPROFILE%\\.claude\\skills",
+        "posix": "~/.claude/skills"
+      }
+    },
+    {
+      "id": "workbuddy",
+      "label": "WorkBuddy",
+      "appendix": "workbuddy.appendix.md",
+      "frontmatter": {
+        "version": "0.2.0",
+        "origin": "custom",
+        "display_name": "GPT-image-2 出图",
+        "display_name_en": "GPT Image 2 Generator",
+        "description_zh": "通过 OpenAI 兼容网关用 gpt-image-2 系列模型出图。",
+        "description_en": "Generate images through any OpenAI-compatible gateway using gpt-image-2 series models.",
+        "visibility": "public"
+      },
+      "files": [],
+      "install": {
+        "windows": "%USERPROFILE%\\.workbuddy\\skills",
+        "posix": "~/.workbuddy/skills"
+      }
+    }
+  ]
+}
