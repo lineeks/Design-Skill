@@ -90,4 +90,4 @@ CI runs the same four commands on Ubuntu and Windows, then installs into a fake 
 - One skill = one directory; common unless it genuinely only works on one platform.
 - Never commit `config.json` (holds API keys), `dist/`, or generated images.
 - Bump `VERSION` and `CHANGELOG.md` together; never write a version into `agents.json`.
-- Branches: `dev` for ongoing work, `main` for releases with tags. Do not force push.
+- Branches: `main` is trunk and the default branch. Cut a short-lived `feat/<topic>` or `fix/<topic>` branch and merge via PR with one collaborator approval and all CI checks green; squash or rebase to keep history linear. `dev` is frozen. Tag `v<VERSION>` on `main`. Never force push.

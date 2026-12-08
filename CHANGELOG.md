@@ -3,6 +3,12 @@
 本文件记录仓库的版本变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 `MAJOR.MINOR.PATCH`，以 [`VERSION`](VERSION) 为唯一事实来源，发布时在 `main` 上打 `v<VERSION>` tag。
 
+## [Unreleased]
+
+### Changed
+
+- 文档对齐主干开发：`main` 为默认主干，变更经 PR 合并（1 个协作者批准 + CI 全绿 + 线性历史）；`dev` 冻结为历史分支。
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
