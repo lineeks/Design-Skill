@@ -8,6 +8,7 @@
 ### Changed
 
 - 文档对齐主干开发：`main` 为默认主干，变更经 PR 合并（1 个协作者批准 + CI 全绿 + 线性历史）；`dev` 已删除，历史提交保留在 `main` 中。
+- README 精简为落地页（安装只需一条交给 Agent 的提示词），新增英文版 `README-EN.md` 与 Agent 安装索引 `docs/agent-install.md`。
 
 ## [0.6.0] - 2026-12-08
 
