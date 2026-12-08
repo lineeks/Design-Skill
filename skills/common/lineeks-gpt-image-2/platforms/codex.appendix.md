@@ -1,6 +1,6 @@
-## 平台适配：Codex
+## Platform adaptation: Codex
 
-- 本包已附带 `agents/openai.yaml`（`interface.display_name`、`short_description`、`default_prompt`，以及 `policy.allow_implicit_invocation`）。
-- 安装位置：`~/.codex/skills/lineeks-gpt-image-2`（Windows 为 `%USERPROFILE%\.codex\skills\lineeks-gpt-image-2`）。
-- 调用：直接说「用 lineeks-gpt-image-2 出一张图」，或以 `$lineeks-gpt-image-2` 显式引用。
-- 交付：运行成功后把 `preview_path` 传给 Codex 的图片预览能力，并在回复中给出绝对路径。不要改用平台内置 image generation。
+- This package ships `agents/openai.yaml` (`interface.display_name`, `interface.short_description`, `interface.default_prompt`, and `policy.allow_implicit_invocation`).
+- Install location: `~/.codex/skills/lineeks-gpt-image-2` (Windows: `%USERPROFILE%\.codex\skills\lineeks-gpt-image-2`).
+- Invocation: ask for "lineeks-gpt-image-2" in natural language, or reference it explicitly as `$lineeks-gpt-image-2`.
+- Delivery: pass `preview_path` to Codex's image preview and give the absolute path in the reply. Do not switch to the platform's built-in image generation.

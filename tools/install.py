@@ -5,20 +5,18 @@ Usage:
   python tools/install.py                      # build then install every agent with a known path
   python tools/install.py --agents codex,doubao
   python tools/install.py --dry-run
+  python tools/install.py --only-skill lineeks-gpt-image-2 --skip-build
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "agents.json"
-DIST_DIR = ROOT / "dist"
+import _lib
 
 
 def resolve_install_dir(agent: dict) -> Path | None:
@@ -30,7 +28,9 @@ def resolve_install_dir(agent: dict) -> Path | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Install built skill packages into local agent directories.")
+    parser = argparse.ArgumentParser(
+        description="Install built skill packages into local agent directories."
+    )
     parser.add_argument("--agents", help="Comma separated agent ids; default: all")
     parser.add_argument("--only-skill", help="Install a single skill by directory name")
     parser.add_argument("--dry-run", action="store_true", help="Print planned actions without writing")
@@ -44,7 +44,7 @@ def main() -> int:
         if rc != 0:
             return rc
 
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8-sig"))
+    registry = _lib.load_registry()
     wanted = {a.strip() for a in args.agents.split(",")} if args.agents else None
 
     installed = 0
@@ -55,7 +55,8 @@ def main() -> int:
         if target_dir is None:
             print(f"skip {agent['id']}: no install path for this platform")
             continue
-        packages = sorted((DIST_DIR / agent["id"]).glob("*")) if (DIST_DIR / agent["id"]).exists() else []
+        agent_dist = _lib.DIST_DIR / agent["id"]
+        packages = sorted(agent_dist.glob("*")) if agent_dist.exists() else []
         if args.only_skill:
             packages = [p for p in packages if p.name == args.only_skill]
         if not packages:
@@ -64,14 +65,14 @@ def main() -> int:
         for pkg in packages:
             dest = target_dir / pkg.name
             if args.dry_run:
-                print(f"would install {pkg.relative_to(ROOT)} -> {dest}")
+                print(f"would install {pkg.relative_to(_lib.ROOT)} -> {dest}")
                 installed += 1
                 continue
             target_dir.mkdir(parents=True, exist_ok=True)
             if dest.exists():
                 shutil.rmtree(dest)
             shutil.copytree(pkg, dest)
-            print(f"installed {pkg.relative_to(ROOT)} -> {dest}")
+            print(f"installed {pkg.relative_to(_lib.ROOT)} -> {dest}")
             installed += 1
 
     if args.dry_run:

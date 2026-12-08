@@ -1,5 +1,4 @@
 {
-  "version": "0.2.0",
   "defaultSkillIgnore": [
     "platforms",
     "config.json",
@@ -34,7 +33,7 @@
       "id": "claude",
       "label": "Claude Code",
       "appendix": "claude.appendix.md",
-      "frontmatter": { "version": "0.2.0" },
+      "frontmatter": { "version": "$VERSION" },
       "files": [],
       "install": {
         "windows": "%USERPROFILE%\\.claude\\skills",
@@ -46,7 +45,7 @@
       "label": "WorkBuddy",
       "appendix": "workbuddy.appendix.md",
       "frontmatter": {
-        "version": "0.2.0",
+        "version": "$VERSION",
         "origin": "custom",
         "display_name": "GPT-image-2 出图",
         "display_name_en": "GPT Image 2 Generator",

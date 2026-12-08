@@ -3,3 +3,7 @@ outputs/
 prompts/
 config.json
 **/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.mypy_cache/

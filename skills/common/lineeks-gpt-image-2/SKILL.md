@@ -1,39 +1,41 @@
 ---
 name: lineeks-gpt-image-2
-description: 用本地 Python 脚本调用 OpenAI 兼容图像网关出图（默认模型 gpt-image-2.6，含 2.6-flare / 2.6-sunburst / 2.6-4k），一次一张 PNG 落盘，支持代理回退与连通性诊断。当用户点名 GPT-image-2 系列模型、要求走指定兼容网关而非平台内置生图时使用；这类请求只用本 Skill，不要转用内置文生图。
+description: Generate images with GPT-image-2 series models through an OpenAI-compatible gateway using a bundled Python script. One PNG per request, with proxy fallback and connectivity diagnostics. Use when the user names GPT-image-2 / gpt-image-2.6 models or asks to call a specific OpenAI-compatible image gateway; do not fall back to the platform's built-in image generation for these requests.
+license: Apache-2.0
+compatibility: Requires Python 3 and network access to an OpenAI-compatible images gateway; credentials live in config.json next to SKILL.md.
 ---
 
-# GPT-image-2 出图
+# GPT-image-2 image generation
 
-调 `POST {base_url}/images/generations`，一次一张图，按网关计费。
+Calls `POST {base_url}/images/generations`, one image per request, billed by the gateway.
 
-## 边界
+## Scope
 
-- 用：用户点名 GPT-image-2 系列模型，或指定走某个 OpenAI 兼容图像网关。
-- 不用：用户只说「帮我画一张」时走平台内置生图；本 Skill 仅在点名模型或指定接口时启用，两者不要同时调用。
-- 密钥只存在于 `<skill_dir>/config.json`。提示词、输出文件名、日志、提交内容里都不得出现密钥。
+- Use when the user names a GPT-image-2 series model, or explicitly asks for an OpenAI-compatible image gateway.
+- Do not use when the user simply says "draw me a picture": that goes to the platform's built-in image generation. Never call both for one request.
+- The API key lives only in `<skill_dir>/config.json`. It must never appear in prompts, output file names, logs, replies, or commits.
 
-## 目录
+## Layout
 
 ```
 <skill_dir>/
 ├── SKILL.md
 ├── config.example.json
-├── config.json          # 本地生成，不随仓库分发
+├── config.json          # created locally, never committed or shipped
 └── scripts/
     └── generate_image.py
 ```
 
-`<skill_dir>` 指本 SKILL.md 所在目录；脚本默认读写同目录下的 `config.json`，仅用 Python 标准库。
+`<skill_dir>` is the directory containing this SKILL.md. The script reads `config.json` beside it and uses only the Python standard library.
 
-## 配置
+## Configuration
 
-`config.json` 不存在时，复制 `config.example.json` 一份改名即可（也可直接跑一次脚本，它会生成模板并提示）：
+If `config.json` is missing, copy `config.example.json` and rename it (running the script once also creates a template and tells you to edit it):
 
 ```json
 {
-  "base_url": "https://你的网关域名/v1",
-  "api_key": "在这里填令牌",
+  "base_url": "https://your-gateway.example.com/v1",
+  "api_key": "YOUR_API_KEY",
   "model": "gpt-image-2.6",
   "default_size": "1024x1024",
   "response_format": "b64_json",
@@ -44,63 +46,63 @@ description: 用本地 Python 脚本调用 OpenAI 兼容图像网关出图（默
 }
 ```
 
-- `base_url` 无默认值，必须写网关的 `/v1` 地址；缺省时脚本报 `Missing base_url`，不会静默 404。
-- `api_key` 未填时脚本报 `Missing API key`；这种情况不要调用，直接告诉用户改哪个字段。
-- 可选模型：`gpt-image-2.6`（默认）、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gpt-image-2.6-4k`。
+- `base_url` has no default. Set the gateway's `/v1` endpoint; a missing value fails with `Missing base_url` instead of a silent 404.
+- Without a usable `api_key` the script fails with `Missing API key`. Do not call it in that state; tell the user which field to fill.
+- Models: `gpt-image-2.6` (default), `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-4k`.
 
-## 出图流程
+## Workflow
 
-1. **先把提示词写成 UTF-8 文件**：`<输出目录>/prompts/<ascii-name>.txt`。中文直接进命令行容易被转码或吞掉引号；只有纯 ASCII 短提示才用 `--prompt`。
-2. 运行脚本（路径用绝对路径）：
+1. **Write the prompt to a UTF-8 file first**: `<output_dir>/prompts/<ascii-name>.txt`. Non-ASCII prompts passed on a command line are easily mangled; use `--prompt` only for short ASCII prompts.
+2. Run the script with absolute paths:
 
-```powershell
-python "<skill_dir>/scripts/generate_image.py" --prompt-file "<输出目录>/prompts/glass-cup.txt" --output "<输出目录>/glass-cup.png" --size 1024x1024
+```bash
+python "<skill_dir>/scripts/generate_image.py" --prompt-file "<output_dir>/prompts/glass-cup.txt" --output "<output_dir>/glass-cup.png" --size 1024x1024
 ```
 
-3. 成功时 stdout 末行为 `preview_path=<绝对路径>`，取该路径交付。
-4. 可调参数：`--size`、`--response-format`、`--config`、`--use-system-proxy`、`--no-system-proxy`、`--no-direct-fallback`、`--no-force-ipv4`。
-5. 失败先诊断，不要手写 curl 或内联 Python 试探：
+3. On success the last stdout line is `preview_path=<absolute path>`. Deliver that file.
+4. Optional flags: `--size`, `--response-format`, `--config`, `--use-system-proxy`, `--no-system-proxy`, `--no-direct-fallback`, `--no-force-ipv4`.
+5. On failure, run diagnostics first instead of hand-writing curl or inline Python:
 
-```powershell
+```bash
 python "<skill_dir>/scripts/generate_image.py" --diagnose
 ```
 
-## 尺寸
+## Sizes
 
-| 用途 / 比例 | `--size` |
+| Use / ratio | `--size` |
 | --- | --- |
-| 1:1、头像、电商主图、商品卡 | `1024x1024` |
-| 横版 16:9、3:2、4:3、1.91:1、Banner | `1536x1024` |
-| 竖版 4:5、3:4、2:3、9:16、海报、封面 | `1024x1536` |
+| 1:1, avatar, product shot, card | `1024x1024` |
+| Landscape 16:9, 3:2, 4:3, 1.91:1, banner | `1536x1024` |
+| Portrait 4:5, 3:4, 2:3, 9:16, poster, cover | `1024x1536` |
 
-接口通常只支持这三档。要超长比例（1:3、3:1 等）时按最接近的档出图并说明是近似比例；网关拒收某个尺寸时退回 `1024x1024`。
+The endpoint normally supports only these three sizes. For extreme ratios (1:3, 3:1), use the closest size and say that the ratio is approximate; if the gateway rejects a size, fall back to `1024x1024`.
 
-## 多图
+## Multiple images
 
-一次请求只返回一张。要 N 张就循环调用 N 次，文件名带序号（`poster-1.png`、`poster-2.png`），每张用各自独立的提示词，不要靠同一提示词重复调用凑差异。
+One request returns one image. For N images, call the script N times with a numbered file name (`poster-1.png`, `poster-2.png`) and a distinct prompt for each. Do not reuse one prompt to fake variety.
 
-## 排错
+## Troubleshooting
 
-| 现象 | 处理 |
+| Symptom | Action |
 | --- | --- |
-| `Missing base_url` / `Missing API key` | `config.json` 对应字段未填 |
-| HTTP 401 | key 无效或已撤销，换令牌 |
-| HTTP 403 且提到 GPT-image-2 | 令牌未开通该模型分组 |
-| HTTP 404 | `base_url` 路径不对（少写或多写 `/v1`），或网关未暴露 `/images/generations` |
-| HTTP 503 `No available compatible accounts` | 网关暂无可用渠道，脚本已自动退避重试；改代理或换 key 无效 |
-| `WinError 10061` | 本地系统代理失效，保持 `fallback_to_direct` 或加 `--no-system-proxy` |
-| DNS 解析失败 | 保持 `use_system_proxy: true`；代理本身故障需先修代理 |
-| 只返回 `url` 无 `b64_json` | 脚本会自动下载，同域图片地址会带 Bearer |
+| `Missing base_url` / `Missing API key` | Fill the field in `config.json` |
+| HTTP 401 | Key is invalid or revoked; use another token |
+| HTTP 403 mentioning GPT-image-2 | Token has no access to this model group |
+| HTTP 404 | `base_url` is wrong (missing or extra `/v1`), or the gateway does not expose `/images/generations` |
+| HTTP 503 `No available compatible accounts` | Gateway has no upstream account right now; the script already backs off and retries. Changing proxy or key will not help |
+| `WinError 10061` | Local system proxy is stale; keep `fallback_to_direct` or pass `--no-system-proxy` |
+| DNS resolution failure | Keep `use_system_proxy: true`; fix the proxy itself first |
+| Response has `url` but no `b64_json` | The script downloads it; same-domain URLs get the Bearer header |
 
-`diagnosis=reachable_authenticated` 表示网络与 key 都可用；`reachable_auth_failed` 是配置或 key 问题；`network_error` 才是网络或地址问题。
+`diagnosis=reachable_authenticated` means network and key both work; `reachable_auth_failed` points at configuration or the key; `network_error` points at network or the address.
 
-## 输出交付
+## Delivering the result
 
-生成后把 `preview_path` 指向的绝对路径交给用户，并说明尺寸、比例和落盘位置。展示方式按所在平台惯例自选：
+After generation, give the user the absolute path from `preview_path`, plus the size, ratio, and where the file was saved. Choose the presentation that fits the platform:
 
-- 支持富媒体卡片：`<RichMediaCard>{"refs":["<绝对路径>"]}</RichMediaCard>`
-- 支持图片附件/图片块：作为结果图给出，正文写文件名与绝对路径
-- 支持本地图片预览：把 `preview_path` 交给预览能力
-- 只有文本通道：直接给绝对路径，必要时复制到当前工作目录再说明位置
+- Rich media cards: `<RichMediaCard>{"refs":["<absolute path>"]}</RichMediaCard>`
+- Image attachment / image block: attach the generated image and state its file name and absolute path
+- Local image preview: hand `preview_path` to the preview capability
+- Text-only channel: give the absolute path, and copy the file into the current working directory if the user needs it there
 
-不要改动图片文件名或覆盖已有文件；不要复用同一提示词凑"多张不同图"。
+Do not rename or overwrite existing image files, and do not reuse one prompt to produce "several different" images.

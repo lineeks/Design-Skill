@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install tooling
+        run: python -m pip install --upgrade pip pytest ruff
+      - name: Build packages
+        run: python tools/build.py
+      - name: Validate source and packages
+        run: python tools/check.py
+      - name: Test tooling
+        run: python -m pytest
+      - name: Lint
+        run: python -m ruff check tools tests
+
+  install-smoke-linux:
+    name: install smoke (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install into a fake HOME
+        env:
+          HOME: ${{ runner.temp }}/home
+        run: |
+          mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.workbuddy"
+          ./install.sh all
+          grep -q "## Platform adaptation: Codex" "$HOME/.codex/skills/lineeks-gpt-image-2/SKILL.md"
+          grep -q "## Platform adaptation: Claude Code" "$HOME/.claude/skills/lineeks-gpt-image-2/SKILL.md"
+          grep -q "## Platform adaptation: WorkBuddy" "$HOME/.workbuddy/skills/lineeks-gpt-image-2/SKILL.md"
+          test -f "$HOME/.codex/skills/lineeks-gpt-image-2/scripts/generate_image.py"
+          test ! -d "$HOME/.claude/skills/lineeks-gpt-image-2/platforms"
+          test ! -f "$HOME/.claude/skills/lineeks-gpt-image-2/config.json"
+
+  install-smoke-windows:
+    name: install smoke (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install into a fake USERPROFILE
+        shell: pwsh
+        run: |
+          $fakeHome = Join-Path $env:RUNNER_TEMP "home"
+          $env:USERPROFILE = $fakeHome
+          $doubaoWorkspace = Join-Path $fakeHome "AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace"
+          New-Item -ItemType Directory -Force -Path `
+            (Join-Path $fakeHome ".codex"), `
+            (Join-Path $fakeHome ".claude"), `
+            (Join-Path $fakeHome ".workbuddy"), `
+            $doubaoWorkspace | Out-Null
+          .\install.ps1 -Agent all
+          $codex = Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2\SKILL.md"
+          $doubao = Join-Path $fakeHome "AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills\lineeks-gpt-image-2\SKILL.md"
+          foreach ($check in @(
+            @{ Path = $codex; Pattern = "## Platform adaptation: Codex" },
+            @{ Path = $doubao; Pattern = 'RichMediaCard' }
+          )) {
+            if (-not (Select-String -Quiet -Path $check.Path -Pattern $check.Pattern)) {
+              throw "appendix missing from $($check.Path)"
+            }
+          }
+          $installed = Join-Path $fakeHome ".codex\skills\lineeks-gpt-image-2"
+          if (Test-Path (Join-Path $installed "platforms")) { throw "platforms/ must not be installed" }
+          if (Test-Path (Join-Path $installed "config.json")) { throw "config.json must not be shipped" }

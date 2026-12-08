@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # 直接安装（不构建）：按 skills/<scope>/ 的投放规则复制到各平台技能目录
 # scope 为 common 时装到所有平台；scope 为平台 id 时只装该平台
+# 复制后会把 platforms/<agent>.appendix.md 追加到已安装的 SKILL.md，再删除 platforms/
 # 用法: ./install.sh [doubao|codex|claude|workbuddy|all] [--dry-run]
 set -euo pipefail
 
 AGENT="${1:-all}"
 DRY=0
-[[ "${2:-}" == "--dry-run" ]] && DRY=1
+if [[ "${2:-}" == "--dry-run" ]]; then DRY=1; fi
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -33,15 +34,22 @@ for scope in common "${agents[@]}"; do
     dest="${TARGETS[$a]:-}"
     if [[ -z "$dest" ]]; then echo "unknown agent: $a" >&2; exit 1; fi
     if [[ ! -d "$(dirname "$dest")" ]]; then echo "skip $a: $dest not found"; continue; fi
-    for skill in "$scope_dir"*/; do
+    for skill in "$scope_dir"/*/; do
       [[ -f "$skill/SKILL.md" ]] || continue
       name="$(basename "$skill")"
+      appendix="$skill/platforms/$a.appendix.md"
+      suffix=""
+      if [[ -f "$appendix" ]]; then suffix=" (+ $a.appendix.md)"; fi
       if [[ $DRY -eq 1 ]]; then
-        echo "would copy $scope/$name -> $dest/$name"
+        echo "would copy $scope/$name -> $dest/$name$suffix"
       else
         mkdir -p "$dest"
         rm -rf "$dest/$name"
         cp -R "$skill" "$dest/$name"
+        if [[ -f "$appendix" ]]; then
+          printf '\n' >> "$dest/$name/SKILL.md"
+          cat "$appendix" >> "$dest/$name/SKILL.md"
+        fi
         rm -rf "$dest/$name/platforms"
         echo "installed $scope/$name -> $dest/$name"
       fi

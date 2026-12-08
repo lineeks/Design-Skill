@@ -1,0 +1,15 @@
+# Tooling config for the repository scripts and tests.
+# The repository itself is not a Python package: `tools/` is a folder of scripts.
+
+[tool.pytest.ini_options]
+pythonpath = ["tools"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["dist", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

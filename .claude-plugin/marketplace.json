@@ -1,0 +1,16 @@
+{
+  "name": "lineeks-design",
+  "description": "Lineeks design skills for Claude Code",
+  "owner": {
+    "name": "Lineeks"
+  },
+  "plugins": [
+    {
+      "name": "lineeks-design",
+      "description": "Design skills maintained by Lineeks; currently GPT-image-2 image generation.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/common"]
+    }
+  ]
+}

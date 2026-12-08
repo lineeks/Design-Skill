@@ -11,23 +11,31 @@ Scope decides who gets it:
 - `skills/common/<skill>/` → shipped to every platform
 - `skills/<agent-id>/<skill>/` → shipped only to that agent (`doubao`, `codex`, `claude`, `workbuddy`)
 
+A platform-specific skill with the same name **replaces** the common package for that agent. Platform prose differences belong in an appendix, not in a full platform copy.
+
 ## Layout
 
 ```
 skills/common/<skill-name>/
-  SKILL.md          # frontmatter: name + description (+ optional platform metadata)
-  agents/openai.yaml# Codex metadata (harmless elsewhere)
-  scripts/          # deterministic code the skill runs
+  SKILL.md              # English, platform-neutral; frontmatter name + description (+ license, compatibility)
+  agents/openai.yaml    # Codex metadata (harmless elsewhere)
+  scripts/              # deterministic code the skill runs
   config.example.json
-  platforms/        # OPTIONAL per-platform appendix, only used by enhanced build
-tools/              # optional build/install/check pipeline
+  platforms/            # per-platform appendix, appended at install time, never shipped
+template/SKILL.md       # starting point for a new skill
+tools/
+  _lib.py               # shared registry/frontmatter/name helpers
+  build.py check.py install.py new-skill.py
+tests/                  # pytest for the tooling and the image script
+agents.json             # agent registry: appendix, frontmatter extras, file mappings, install paths
+VERSION                 # single source of the package version
 ```
 
-Never put runtime-required files in `platforms/`: direct install strips that directory.
+Never put runtime-required files in `platforms/`: both install paths append the appendix and then strip that directory.
 
 ## Install a skill for your platform
 
-Copy the skill directory as-is; no transformation required.
+Direct install copies the skill, appends `platforms/<agent>.appendix.md` to the installed `SKILL.md`, and removes `platforms/`. A manual `cp -R` does not append the appendix.
 
 | Platform | Target directory |
 | --- | --- |
@@ -45,36 +53,41 @@ One-liners:
 ```
 
 ```bash
-# macOS / Linux
+# macOS / Linux (Doubao is Windows-only)
 ./install.sh codex                    # or claude / workbuddy / all
 ./install.sh all --dry-run
 ```
 
-Manual equivalent:
-
-```bash
-git clone --depth 1 https://github.com/lineeks/Lineeks-Design-Skill.git /tmp/lds
-cp -R /tmp/lds/skills/common/* ~/.claude/skills/   # common 之外只有对应平台目录
-```
-
 ## Enhanced install (optional)
 
-Only needed when a platform wants extra frontmatter fields (WorkBuddy: `version`, `origin`, `display_name`, `description_zh/en`, `visibility`) or a platform appendix appended to `SKILL.md`.
+Only needed when a platform wants extra frontmatter fields (WorkBuddy: `version`, `origin`, `display_name`, `description_zh/en`, `visibility`) or a platform appendix baked into `dist/`.
 
 ```powershell
-python tools/build.py     # -> dist/<agent>/<skill>/
-python tools/check.py
+python tools/build.py     # -> dist/<agent>/<skill>/, injects version from VERSION
+python tools/check.py     # validates source + dist, must run after build
 python tools/install.py --agents workbuddy
 ```
 
 `dist/` is generated output, git-ignored, and never edited by hand. Edit `skills/` and rebuild.
 
+## Validate
+
+```powershell
+python tools/build.py
+python tools/check.py
+python -m pytest
+python -m ruff check tools tests
+```
+
+CI runs the same four commands on Ubuntu and Windows, then installs into a fake HOME/USERPROFILE with both installer scripts and asserts the appendix landed.
+
 ## Conventions
 
 - Naming rules live in `docs/naming.md` — follow it for directories, files, branches, commits.
-- File names ASCII; prose may be Chinese.
-- One skill = one directory under `skills/<scope>/`; its frontmatter `name` equals the directory name.
-- Put a skill in `skills/common/` unless it genuinely only works on one platform; platform-specific copies belong in `skills/<agent-id>/` and override the common version for that agent (common is installed first).
-- Platform prose differences go in `platforms/<agent>.appendix.md`, never as inline `if platform` branches in `SKILL.md`.
-- Never commit `config.json` (holds API keys) or generated images.
+- File names ASCII; `skills/common/` prose and appendices are English, repository docs may be Chinese.
+- `SKILL.md` frontmatter `name` equals the directory name; `description` is the only trigger.
+- Frontmatter is parsed line by line (`key: value`): no nested YAML, no multi-line values.
+- One skill = one directory; common unless it genuinely only works on one platform.
+- Never commit `config.json` (holds API keys), `dist/`, or generated images.
+- Bump `VERSION` and `CHANGELOG.md` together; never write a version into `agents.json`.
 - Branches: `dev` for ongoing work, `main` for releases with tags. Do not force push.
