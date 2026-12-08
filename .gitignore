@@ -1,0 +1,4 @@
+outputs/
+prompts/
+config.json
+**/__pycache__/
