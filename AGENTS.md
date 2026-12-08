@@ -71,9 +71,10 @@ python tools/install.py --agents workbuddy
 
 ## Conventions
 
+- Naming rules live in `docs/naming.md` — follow it for directories, files, branches, commits.
 - File names ASCII; prose may be Chinese.
 - One skill = one directory under `skills/<scope>/`; its frontmatter `name` equals the directory name.
-- Put a skill in `skills/common/` unless it genuinely only works on one platform; platform-specific copies belong in `skills/<agent-id>/`.
+- Put a skill in `skills/common/` unless it genuinely only works on one platform; platform-specific copies belong in `skills/<agent-id>/` and override the common version for that agent (common is installed first).
 - Platform prose differences go in `platforms/<agent>.appendix.md`, never as inline `if platform` branches in `SKILL.md`.
 - Never commit `config.json` (holds API keys) or generated images.
 - Branches: `dev` for ongoing work, `main` for releases with tags. Do not force push.
