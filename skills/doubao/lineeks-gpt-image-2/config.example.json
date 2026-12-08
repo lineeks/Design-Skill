@@ -1,0 +1,11 @@
+{
+  "base_url": "",
+  "api_key": "",
+  "model": "gpt-image-2.6",
+  "default_size": "1024x1024",
+  "response_format": "b64_json",
+  "force_ipv4": true,
+  "use_system_proxy": true,
+  "fallback_to_direct": true,
+  "proxy": ""
+}
