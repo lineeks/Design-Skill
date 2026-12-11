@@ -7,6 +7,11 @@ Machine-facing install index for this repository. Read it, then act; there is no
 | Skill | Directory |
 | --- | --- |
 | `lineeks-gpt-image-2` | `skills/lineeks-gpt-image-2` |
+| `lineeks-pptx` | `skills/lineeks-pptx` |
+| `lineeks-frontend-design` | `skills/lineeks-frontend-design` |
+| `lineeks-theme-factory` | `skills/lineeks-theme-factory` |
+| `lineeks-pdf` | `skills/lineeks-pdf` |
+| `lineeks-canvas-design` | `skills/lineeks-canvas-design` |
 
 ## 1. Get the repository
 

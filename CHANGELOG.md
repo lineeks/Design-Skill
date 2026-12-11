@@ -7,6 +7,21 @@ Releases are tagged `v<VERSION>` on `main`.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+### Added
+
+- `lineeks-pptx`: create, inspect, and validate PowerPoint decks using a stdlib-only JSON-to-PPTX workflow with theme-aware layouts, speaker notes, and QA checks.
+- `lineeks-frontend-design`: guide distinctive UI and web visual design with subject-grounded art direction, typography, layout, copy, and anti-template review.
+- `lineeks-theme-factory`: bundle ten themes with validation, HTML preview, and CSS/JSON design-token export.
+- `lineeks-pdf`: inspect and validate PDF structure, create simple vector PDFs, and document workflows and QA for merge, OCR, forms, and proofs.
+- `lineeks-canvas-design`: generate deterministic SVG posters and covers from a written visual philosophy, with optional PNG/PDF conversion.
+- Per-skill Chinese detail pages and tests for the new script-based skills.
+
+### Changed
+
+- README, README-EN, the agent install index, and plugin description now cover the expanded skill catalog.
+
 ## [0.7.0] - 2026-12-08
 
 ### Changed
