@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "lineeks-design",
-      "description": "Design skills maintained by Lineeks; currently GPT-image-2 image generation.",
+      "description": "Design skills maintained by Lineeks: image generation, presentations, UI design, themes, PDF workflows, and canvas art.",
       "source": "./",
       "strict": false,
       "skills": ["./skills"]
