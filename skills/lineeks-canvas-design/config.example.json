@@ -1,0 +1,7 @@
+{
+  "default_size": [1200, 1600],
+  "default_seed": 7,
+  "converter": "",
+  "min_text_contrast": 4.5,
+  "preview_command": ""
+}
