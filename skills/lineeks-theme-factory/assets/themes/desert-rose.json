@@ -1,0 +1,17 @@
+{
+  "name": "Desert Rose",
+  "description": "Dusty rose and clay tones for beauty, lifestyle, and refined consumer brands.",
+  "colors": {
+    "bg": "FDF7F4",
+    "surface": "F4E4DE",
+    "text": "421F26",
+    "muted": "744D57",
+    "accent": "8E3B52",
+    "accent2": "7A3B57",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Georgia",
+    "body": "Calibri"
+  }
+}

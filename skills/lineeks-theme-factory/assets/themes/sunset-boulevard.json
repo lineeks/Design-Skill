@@ -1,0 +1,17 @@
+{
+  "name": "Sunset Boulevard",
+  "description": "Warm coral and ember tones for expressive campaigns, events, and hospitality brands.",
+  "colors": {
+    "bg": "FFF8F3",
+    "surface": "FCE9DC",
+    "text": "3D1D12",
+    "muted": "6B3F2E",
+    "accent": "A83E22",
+    "accent2": "8A4E1A",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Georgia",
+    "body": "Arial"
+  }
+}

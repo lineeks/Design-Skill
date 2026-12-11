@@ -1,0 +1,17 @@
+{
+  "name": "Forest Canopy",
+  "description": "Grounded forest greens and soft paper tones for nature, wellness, and education.",
+  "colors": {
+    "bg": "F7F8F2",
+    "surface": "E8EFE2",
+    "text": "1C2B1F",
+    "muted": "465C4C",
+    "accent": "2C5F2D",
+    "accent2": "4E6B2E",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Cambria",
+    "body": "Calibri"
+  }
+}
