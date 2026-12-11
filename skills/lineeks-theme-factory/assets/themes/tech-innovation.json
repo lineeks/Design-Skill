@@ -1,0 +1,17 @@
+{
+  "name": "Tech Innovation",
+  "description": "Electric indigo and cobalt system for product launches, AI, and developer tools.",
+  "colors": {
+    "bg": "F5F8FF",
+    "surface": "E3EAFB",
+    "text": "10182B",
+    "muted": "42506F",
+    "accent": "2A3FBF",
+    "accent2": "3F3AA8",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Arial",
+    "body": "Arial"
+  }
+}

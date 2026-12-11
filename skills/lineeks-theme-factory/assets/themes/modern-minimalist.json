@@ -1,0 +1,17 @@
+{
+  "name": "Modern Minimalist",
+  "description": "Restrained grayscale system for product interfaces, documentation, and quiet reports.",
+  "colors": {
+    "bg": "FFFFFF",
+    "surface": "F1F3F5",
+    "text": "111827",
+    "muted": "4B5563",
+    "accent": "1F2937",
+    "accent2": "374151",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Arial",
+    "body": "Arial"
+  }
+}

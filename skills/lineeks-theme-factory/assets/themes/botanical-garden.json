@@ -1,0 +1,17 @@
+{
+  "name": "Botanical Garden",
+  "description": "Fresh leaf greens and warm neutrals for food, travel, and organic products.",
+  "colors": {
+    "bg": "F6FAF4",
+    "surface": "E4F0DE",
+    "text": "1C3320",
+    "muted": "4A664F",
+    "accent": "3A6B35",
+    "accent2": "4F7A43",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Cambria",
+    "body": "Calibri"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Ocean Depths",
+  "description": "Calm maritime palette with deep teal accents for professional and trust-building work.",
+  "colors": {
+    "bg": "F7FAFC",
+    "surface": "E8F0F4",
+    "text": "102A43",
+    "muted": "486581",
+    "accent": "1F5E70",
+    "accent2": "0E6B63",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Cambria",
+    "body": "Calibri"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Midnight Galaxy",
+  "description": "Dark cosmic palette with lavender and ice highlights for premium digital experiences.",
+  "colors": {
+    "bg": "13172B",
+    "surface": "202642",
+    "text": "F4F1FF",
+    "muted": "C5C2DB",
+    "accent": "B9A7FF",
+    "accent2": "8FD3FF",
+    "inverse": "11152A"
+  },
+  "fonts": {
+    "heading": "Arial",
+    "body": "Arial"
+  }
+}

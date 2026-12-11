@@ -1,0 +1,13 @@
+{
+  "external_tools": {
+    "qpdf": "",
+    "pdftotext": "",
+    "pdftoppm": "",
+    "tesseract": "",
+    "mutool": ""
+  },
+  "min_pages": 1,
+  "max_file_size_mb": 100,
+  "preview_dpi": 150,
+  "require_visual_qa": true
+}
