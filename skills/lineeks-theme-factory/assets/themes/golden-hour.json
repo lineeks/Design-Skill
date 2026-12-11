@@ -1,0 +1,17 @@
+{
+  "name": "Golden Hour",
+  "description": "Rich amber and wheat tones for editorial covers, launches, and warm storytelling.",
+  "colors": {
+    "bg": "FFFBEF",
+    "surface": "F8EACB",
+    "text": "3B2A12",
+    "muted": "6B542F",
+    "accent": "8A5A00",
+    "accent2": "7A4B16",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Georgia",
+    "body": "Calibri"
+  }
+}

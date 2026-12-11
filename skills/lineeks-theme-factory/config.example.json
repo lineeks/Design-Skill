@@ -1,0 +1,7 @@
+{
+  "min_text_contrast": 4.5,
+  "min_large_text_contrast": 3.0,
+  "default_theme": "assets/themes/ocean-depths.json",
+  "showcase_output": "outputs/theme-showcase.html",
+  "token_output": "outputs/tokens.css"
+}
