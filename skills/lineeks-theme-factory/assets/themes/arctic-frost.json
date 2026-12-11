@@ -1,0 +1,17 @@
+{
+  "name": "Arctic Frost",
+  "description": "Cool blue and ice palette for data, science, and crisp technical interfaces.",
+  "colors": {
+    "bg": "F4FAFD",
+    "surface": "DEEFF7",
+    "text": "102A43",
+    "muted": "3E6477",
+    "accent": "0B6E8A",
+    "accent2": "176B87",
+    "inverse": "FFFFFF"
+  },
+  "fonts": {
+    "heading": "Calibri",
+    "body": "Arial"
+  }
+}
