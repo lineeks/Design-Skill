@@ -1,37 +1,99 @@
 # Lineeks Design Skill
 
-A collection of design-oriented agent skills. Copy, install, use — no build step.
+Agent Skills for designers. Copy, install, use — no build step.
 
-English | [简体中文](README.md)
+[English | 简体中文](README.md)
+
+## Available skills
+
+Click a skill name for its summary here. Open "Details" only for the full document.
+
+| Skill | Use it when | Main output | Details |
+| --- | --- | --- | --- |
+| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 or OpenAI's official image API | One PNG with path, size, and ratio | [Details](docs/skills/lineeks-gpt-image-2.md) |
+| <a id="lineeks-pptx"></a>[`lineeks-pptx`](#lineeks-pptx) | Decks, pitches, `.pptx` / `.potx` | Structured PPT, notes, validation | [Details](docs/skills/lineeks-pptx.md) |
+| <a id="lineeks-frontend-design"></a>[`lineeks-frontend-design`](#lineeks-frontend-design) | Websites, landing pages, dashboards, product UI | Visual plan, theme, type rules | [Details](docs/skills/lineeks-frontend-design.md) |
+| <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | Palettes, fonts, themes, design tokens | Theme JSON, preview, CSS / JSON tokens | [Details](docs/skills/lineeks-theme-factory.md) |
+| <a id="lineeks-pdf"></a>[`lineeks-pdf`](#lineeks-pdf) | PDF checks, creation, proofs, OCR, forms | PDF report, simple PDF, QA checklist | [Details](docs/skills/lineeks-pdf.md) |
+| <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | Posters, covers, campaign visuals | Visual philosophy, SVG, optional PNG/PDF | [Details](docs/skills/lineeks-canvas-design.md) |
+
+## Skill summaries
+
+### lineeks-gpt-image-2
+
+Calls GPT-image-2 series models through OpenAI's official Images API, one PNG per request. Keys come only from a local `config.json` or `OPENAI_API_KEY`. Use it when the model or official API is named.
+
+### lineeks-pptx
+
+Generates structured PowerPoint decks from a JSON spec with title, content, comparison, timeline, section, and statement layouts, plus speaker notes. Can inspect text and notes and validate package structure, contrast, and minimum font sizes.
+
+### lineeks-frontend-design
+
+A visual decision framework for web and product interfaces: subject, palette, typography, layout, copy, and anti-template critique. Use it for landing pages, dashboards, product UI, and redesigns.
+
+### lineeks-theme-factory
+
+Ships ten themes with contrast validation, an HTML preview, and CSS / JSON design-token export. Use it to keep palettes and typography consistent across decks, pages, documents, and artwork.
+
+### lineeks-pdf
+
+Inspects PDF structure, metadata, fonts, and form fields, and creates simple vector PDFs. Advanced operations have explicit workflows and report blockers instead of pretending tools were used.
+
+### lineeks-canvas-design
+
+Writes a visual philosophy first, then uses a deterministic generator to create SVG posters, covers, and static art. Supports four motifs; PNG/PDF needs a host converter.
 
 ## Install
 
-Send this to your agent:
+Send the matching minimal prompt to your agent.
 
-> Read https://github.com/lineeks/Lineeks-Design-Skill/blob/main/docs/agent-install.md and install the Lineeks design skills for me.
+```text
+Install lineeks-gpt-image-2
+```
 
-Your agent will detect its platform, install the skills, and remind you to add configuration where needed. To install by hand, see [installation](docs/install.md) (Chinese).
+```text
+Install lineeks-pptx
+```
 
-## Skills
+```text
+Install lineeks-frontend-design
+```
 
-| Skill | What it does |
-| --- | --- |
-| [`lineeks-gpt-image-2`](docs/skills/lineeks-gpt-image-2.md) | Generates images with the official OpenAI Images API and GPT-image-2 series models; one PNG per request, with proxy fallback and connectivity diagnostics |
-| [`lineeks-pptx`](docs/skills/lineeks-pptx.md) | Creates, inspects, and validates PowerPoint decks from JSON specs with theme-aware layouts, notes, and structural QA |
-| [`lineeks-frontend-design`](docs/skills/lineeks-frontend-design.md) | Guides UI and web visual direction, typography, layout, copy, and anti-template self-critique |
-| [`lineeks-theme-factory`](docs/skills/lineeks-theme-factory.md) | Creates, validates, previews, and exports reusable color and typography themes as CSS / JSON design tokens |
-| [`lineeks-pdf`](docs/skills/lineeks-pdf.md) | Inspects, validates, and creates simple PDFs, with workflows for merge, OCR, forms, and proof QA |
-| [`lineeks-canvas-design`](docs/skills/lineeks-canvas-design.md) | Turns a visual philosophy into deterministic SVG posters, covers, and campaign art, with optional PNG/PDF conversion |
+```text
+Install lineeks-theme-factory
+```
+
+```text
+Install lineeks-pdf
+```
+
+```text
+Install lineeks-canvas-design
+```
+
+```text
+Install all Lineeks design skills
+```
+
+The agent can resolve the repository URL itself; the install index is [`agent-install.md`](agent-install.md).
 
 ## Docs
 
-- [Installation](docs/install.md) (Chinese)
-- [Agent install index](docs/agent-install.md)
-- [Platform directories](docs/platforms.md) (Chinese)
-- [Naming rules](docs/naming.md) (Chinese)
-- [Contributing](CONTRIBUTING.md) (Chinese)
+- [Installation](docs/install.md)
+- [Agent install index](agent-install.md)
+- [Platform directories](docs/platforms.md)
+- [Naming rules](docs/naming.md)
+- [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
+
+## Development
+
+```powershell
+python tools/check.py
+python -m pytest
+python -m ruff check tools tests
+```
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE)。

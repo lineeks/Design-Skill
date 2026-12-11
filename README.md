@@ -1,36 +1,98 @@
 # Lineeks Design Skill
 
-设计类 Agent Skill 集合。装好即用，不需要构建。
+面向设计师的 Agent Skills 集合。复制即用，无构建步骤。
 
 [English](README-EN.md) | 简体中文
 
+## 可用的 Skill
+
+点击名称查看本页简介；需要完整说明时再打开详情。
+
+| Skill | 适用场景 | 主要产出 | 详情 |
+| --- | --- | --- | --- |
+| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 / OpenAI 官方图片接口 | 一张 PNG，附路径、尺寸与比例 | [详情](docs/skills/lineeks-gpt-image-2.md) |
+| <a id="lineeks-pptx"></a>[`lineeks-pptx`](#lineeks-pptx) | Deck、pitch、`.pptx` / `.potx` | 结构化 PPT、备注清单、校验结果 | [详情](docs/skills/lineeks-pptx.md) |
+| <a id="lineeks-frontend-design"></a>[`lineeks-frontend-design`](#lineeks-frontend-design) | 网页、落地页、后台、产品界面 | 视觉计划、主题与排版规则 | [详情](docs/skills/lineeks-frontend-design.md) |
+| <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | 色板、字体搭配、主题、tokens | 主题 JSON、预览、CSS / JSON tokens | [详情](docs/skills/lineeks-theme-factory.md) |
+| <a id="lineeks-pdf"></a>[`lineeks-pdf`](#lineeks-pdf) | PDF 检查、生成、打样、OCR、表单 | PDF 报告、简单 PDF、审阅清单 | [详情](docs/skills/lineeks-pdf.md) |
+| <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | 海报、封面、活动主视觉 | 视觉哲学、SVG，可选 PNG/PDF | [详情](docs/skills/lineeks-canvas-design.md) |
+
+## Skill 简介
+
+### lineeks-gpt-image-2
+
+通过 OpenAI 官方 Images API 调用 GPT-image-2 系列模型，一次返回一张 PNG。密钥只从本地 `config.json` 或 `OPENAI_API_KEY` 读取。适合明确点名 GPT-image-2 或官方接口的任务。
+
+### lineeks-pptx
+
+从 JSON spec 生成结构化 PowerPoint，支持标题页、内容页、对比页、时间线、章节页和演讲者备注。可检查文字、备注、ZIP/XML 结构、对比度和字号下限。
+
+### lineeks-frontend-design
+
+为网页与产品界面提供视觉决策框架：主题、配色、字体、布局、文案和反模板化自检。适合落地页、后台、仪表盘和视觉改版。
+
+### lineeks-theme-factory
+
+内置 10 套主题，支持对比度校验、HTML 预览，以及导出 CSS / JSON design tokens。用于跨 PPT、网页、文档和图像作品复用色板与字体。
+
+### lineeks-pdf
+
+检查 PDF 结构、元数据、字体和表单字段，也能生成简单矢量 PDF。高级操作有明确工作流，未配置工具时会如实报告阻塞。
+
+### lineeks-canvas-design
+
+先写视觉哲学，再用确定性脚本生成 SVG 海报、封面和静态视觉作品。支持四种母题；PNG/PDF 需要宿主转换器。
+
 ## 安装
 
-把下面这句话发给你的 Agent：
+把对应的极简 Prompt 发给 Agent，它会自动安装。
 
-> 阅读 https://github.com/lineeks/Lineeks-Design-Skill/blob/main/docs/agent-install.md，帮我安装 Lineeks 设计 Skill。
+```text
+安装 lineeks-gpt-image-2
+```
 
-它会自己判断平台、完成安装，并提醒你补配置。想自己动手，见 [安装说明](docs/install.md)。
+```text
+安装 lineeks-pptx
+```
 
-## Skills
+```text
+安装 lineeks-frontend-design
+```
 
-| Skill | 说明 |
-| --- | --- |
-| [`lineeks-gpt-image-2`](docs/skills/lineeks-gpt-image-2.md) | 通过 OpenAI 官方 Images API 调用 gpt-image-2 系列模型出图，一次一张 PNG，带代理回退与连通性诊断 |
-| [`lineeks-pptx`](docs/skills/lineeks-pptx.md) | 用 JSON spec 生成、检查与校验 PowerPoint deck，含主题化版式、演讲者备注、对比度与结构检查 |
-| [`lineeks-frontend-design`](docs/skills/lineeks-frontend-design.md) | 为网页、落地页与产品界面提供主题、字体、布局、文案和反模板化视觉自检 |
-| [`lineeks-theme-factory`](docs/skills/lineeks-theme-factory.md) | 创建、校验、预览并导出可复用配色与字体主题，输出 CSS / JSON design tokens |
-| [`lineeks-pdf`](docs/skills/lineeks-pdf.md) | 检查、校验、创建简单 PDF，并提供合并/OCR/打样审阅的工作流与清单 |
-| [`lineeks-canvas-design`](docs/skills/lineeks-canvas-design.md) | 从视觉哲学出发生成海报、封面与静态视觉作品；标准库生成 SVG，可选转换 PNG/PDF |
+```text
+安装 lineeks-theme-factory
+```
+
+```text
+安装 lineeks-pdf
+```
+
+```text
+安装 lineeks-canvas-design
+```
+
+```text
+安装全部 Lineeks 设计 Skill
+```
+
+仓库地址由 Agent 自行补全；安装索引见根目录 [`agent-install.md`](agent-install.md)。
 
 ## 文档
 
 - [安装说明](docs/install.md)
-- [Agent 安装索引](docs/agent-install.md)
-- [平台安装目录](docs/platforms.md)
+- [Agent 安装索引](agent-install.md)
+- [平台目录](docs/platforms.md)
 - [命名规范](docs/naming.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更记录](CHANGELOG.md)
+
+## 开发与校验
+
+```powershell
+python tools/check.py
+python -m pytest
+python -m ruff check tools tests
+```
 
 ## 许可
 

@@ -4,7 +4,7 @@ Machine-facing instructions for any coding agent that clones this repository.
 
 ## What this repo is
 
-A collection of design-related agent skills that follow the Agent Skills standard. `skills/<skill-name>/` is the single source of truth and is **directly usable by any compatible client without a build step**. There are no platform scopes, platform copies, or platform appendices.
+A collection of design-related agent skills that follow the Agent Skills standard. `skills/<skill-name>/` is the single source of truth and is **directly usable by any compatible client without a build step**. There are no platform scopes, platform copies, platform appendices, or installer scripts.
 
 ## Layout
 
@@ -20,18 +20,18 @@ tools/
   _lib.py               # shared frontmatter, name, and secret helpers
   check.py              # validates skills/ against the standard
   new-skill.py          # scaffolds skills/<name>/SKILL.md
-  install.ps1 install.sh
   template/SKILL.md     # starting point for a new skill
 
-tests/                  # pytest for the tooling and the image script
+tests/                  # pytest for the tooling and skill scripts
 VERSION                 # single source of the repository version
+agent-install.md        # root-level skill index for agents
 ```
 
 ## Install a skill for your platform
 
-An agent-facing install index lives in [`docs/agent-install.md`](docs/agent-install.md).
+The agent-facing index lives in [`agent-install.md`](agent-install.md).
 
-Installation is a directory copy: nothing is rewritten and no appendix is appended.
+Installation is a directory copy: detect or confirm the platform's skills directory, copy only the requested `skills/<name>/` there, preserve `SKILL.md` exactly, and do not append platform text. Do not ask the user to run an installer script; this repository does not provide one.
 
 | Platform | Target directory |
 | --- | --- |
@@ -40,27 +40,7 @@ Installation is a directory copy: nothing is rewritten and no appendix is append
 | Claude Code | `~/.claude/skills` |
 | WorkBuddy | `~/.workbuddy/skills` |
 
-One-liners:
-
-```powershell
-# Windows
-.\tools\install.ps1 -Agent codex            # or claude / workbuddy / doubao / all
-.\tools\install.ps1 -Agent all -DryRun
-```
-
-```bash
-# macOS / Linux (Doubao is Windows-only)
-./tools/install.sh codex                    # or claude / workbuddy / all
-./tools/install.sh all --dry-run
-```
-
-Manual equivalent:
-
-```bash
-cp -R skills/lineeks-gpt-image-2 ~/.claude/skills/
-```
-
-Copy `config.example.json` to `config.json` in the installed directory, or set `OPENAI_API_KEY`, before running the image script.
+Copy `config.example.json` to `config.json` in the installed directory, or set `OPENAI_API_KEY`, only where the skill requires it.
 
 ## Validate
 
@@ -70,7 +50,7 @@ python -m pytest
 python -m ruff check tools tests
 ```
 
-CI runs the same commands on Ubuntu and Windows, then installs into a fake HOME/USERPROFILE with both installer scripts and verifies that the installed directory is an exact copy with no `config.json`, `platforms/`, or `agents/`.
+CI runs the same commands on Ubuntu and Windows with Python 3.10/3.13.
 
 ## Conventions
 

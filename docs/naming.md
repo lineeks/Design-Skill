@@ -9,13 +9,14 @@
 | Skill 目录 | 直接放在 `skills/<name>/`，不设 `common` 或平台 scope | `skills/lineeks-gpt-image-2/` |
 | Skill 目录名 | `<领域>-<功能>`，小写、短横线、纯 ASCII，≤ 4 段；必须与 frontmatter `name` 完全一致 | `lineeks-gpt-image-2`、`brand-poster-kit` |
 | Skill 资源 | `scripts/`、`references/`、`assets/`，按需创建 | `scripts/generate_image.py` |
-| 工具脚本目录 | `tools/`；共用逻辑放 `tools/_lib.py`，安装脚本与模板也在其中 | `tools/check.py`、`tools/install.sh` |
+| 工具脚本目录 | `tools/`；共用逻辑放 `tools/_lib.py`，校验与脚手架也在其中 | `tools/check.py`、`tools/new-skill.py` |
 | 测试 | `tests/`，文件 `test_<主题>.py` | `tests/test_generate_image.py` |
 | 新 Skill 模板 | `tools/template/SKILL.md`（固定位置，不放进 `skills/`） | — |
-| 文档 | `docs/` + 短横线小写英文；单个 Skill 的详情放 `docs/skills/<skill>.md` | `docs/install.md` |
+| 文档 | `docs/` + 短横线小写英文；单个 Skill 的简介放 `docs/skills/<skill>.md` | `docs/install.md` |
+| Agent 安装索引 | 固定在仓库根目录 | `agent-install.md` |
 | CI 与分发 | `.github/workflows/`、`.claude-plugin/marketplace.json` | — |
 
-不要创建 `skills/common/`、`skills/<agent-id>/`、`platforms/`、`agents/` 或 `dist/`。平台差异写进正文的自适应交付说明；安装只是复制目录。
+不要创建 `skills/common/`、`skills/<agent-id>/`、`platforms/`、`agents/` 或 `dist/`。平台差异写进正文的自适应交付说明；安装只是 Agent 复制目录。仓库不提供安装脚本。
 
 `docs/platforms.md` 记录平台安装目录；不要再使用 `docs/agents.md`，以免与根 `AGENTS.md` 在大小写不敏感文件系统上混淆。
 
@@ -29,7 +30,7 @@
 | 本地密钥配置 | `config.json`（git 忽略，绝不入库） | — |
 | 输出图片 | `<用途>-<序号>.png`，纯 ASCII | `poster-1.png` |
 | 提示词临时文件 | `prompts/<用途>.txt`（git 忽略） | `prompts/glass-cup.txt` |
-| 版本 | `VERSION`（唯一来源，`MAJOR.MINOR.PATCH`） | `0.7.0` |
+| 版本 | `VERSION`（唯一来源，`MAJOR.MINOR.PATCH`） | `0.8.0` |
 | 变更记录 | `CHANGELOG.md` | — |
 | 许可 | `LICENSE` | — |
 
@@ -63,7 +64,7 @@
 格式：`<type>(<scope>): <summary>`，summary 用英文。
 
 - `type`：`feat` / `fix` / `refactor` / `docs` / `chore` / `test`
-- `scope`：`skill 名` 或模块名（`check`、`install`、`docs`、`ci`），可省略
+- `scope`：`skill 名` 或模块名（`check`、`docs`、`ci`），可省略
 - 摘要一句话，不加句号；提交信息、PR 描述与代码注释一律英文
 
 示例：
