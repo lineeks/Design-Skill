@@ -1,0 +1,9 @@
+{
+  "slide_width_emu": 12192000,
+  "slide_height_emu": 6858000,
+  "safe_fonts": ["Arial", "Calibri", "Cambria", "Times New Roman", "Courier New"],
+  "min_body_pt": 14,
+  "min_caption_pt": 10,
+  "min_contrast_ratio": 4.5,
+  "default_theme": ""
+}
