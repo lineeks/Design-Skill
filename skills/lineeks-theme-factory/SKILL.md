@@ -15,6 +15,14 @@ Maintain one reusable theme across multiple artifacts. A theme is a small JSON f
 - Never claim a theme is accessible until contrast has been checked. A preview is a decision aid, not proof.
 - Preserve an explicit brand palette. Generated themes are proposals for review, not replacements without confirmation.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Python 3 standard library only | `theme_cli.py` list, validate, export (CSS or JSON), and preview HTML generation using the ten presets |
+| 2. Enhanced | The host can open or screenshot HTML and the preview fonts are installed | Visual review of the generated preview with accurate font rendering |
+| 3. Fallback | No preview capability is available | Deliver the theme JSON or tokens with contrast results and state that the preview was not visually reviewed |
+
 ## Layout
 
 ```
@@ -27,6 +35,12 @@ Maintain one reusable theme across multiple artifacts. A theme is a small JSON f
     ├── theme_cli.py           # list, validate, export, preview
     └── theme-showcase.html    # generated locally, never committed
 ```
+
+## References
+
+| File | Read when | Covers |
+| --- | --- | --- |
+| [`references/theme-schema.md`](references/theme-schema.md) | Drafting or fixing a custom theme | Theme JSON structure, color roles, font roles, contrast contract, and export formats |
 
 ## Configuration
 
