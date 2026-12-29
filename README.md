@@ -21,7 +21,7 @@
 
 ### lineeks-gpt-image-2
 
-通过 OpenAI 官方 Images API 调用 GPT-image-2 系列模型，一次返回一张 PNG。密钥只从本地 `config.json` 或 `OPENAI_API_KEY` 读取。适合明确点名 GPT-image-2 或官方接口的任务。
+通过 OpenAI 官方 Images API 调用 GPT-image-2 系列模型，一次返回一张 PNG；传 `--image` 时走 `images/edits`，可带一张或多张参考图做编辑。密钥只从本地 `config.json` 或 `OPENAI_API_KEY` 读取。适合明确点名 GPT-image-2 或官方接口的任务。
 
 ### lineeks-pptx
 

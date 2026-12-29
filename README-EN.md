@@ -21,7 +21,7 @@ Click a skill name for its summary here. Open "Details" only for the full docume
 
 ### lineeks-gpt-image-2
 
-Calls GPT-image-2 series models through OpenAI's official Images API, one PNG per request. Keys come only from a local `config.json` or `OPENAI_API_KEY`. Use it when the model or official API is named.
+Calls GPT-image-2 series models through OpenAI's official Images API, one PNG per request; pass `--image` to switch to `images/edits` for reference-image edits. Keys come only from a local `config.json` or `OPENAI_API_KEY`. Use it when the model or official API is named.
 
 ### lineeks-pptx
 

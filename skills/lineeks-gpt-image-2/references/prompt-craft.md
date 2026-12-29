@@ -1,6 +1,6 @@
 # Prompt craft for GPT-image-2
 
-This reference describes how to write prompts that go into `scripts/generate_image.py`. The script sends one text prompt to the OpenAI Images API and returns one PNG. It does not accept a reference image, so the edit and polish patterns below apply only when an editing-capable tool is available; the prompt wording is still reusable there.
+This reference describes how to write prompts that go into `scripts/generate_image.py`. For text-to-image the script sends one text prompt to the OpenAI Images API and returns one PNG. For reference-image edits, pass images with `--image` (and optionally `--mask`) and the same prompt patterns below apply: the preservation sections matter most on edit requests.
 
 Compose every prompt in a UTF-8 text file, one image intent per file. Keep the prompt concrete and scannable: models weight concrete nouns, materials, and explicit exclusions more than adjectives.
 
@@ -54,9 +54,9 @@ Start from the category's primary requirement, then add the blocks.
 - Describe the lettering style in plain words ("rounded hand-painted lettering", "condensed grotesque capitals").
 - Always proofread the generated image character by character. If text is garbled or altered, regenerate with a shorter string and a more explicit placement instead of delivering it.
 
-## Preserve and refine (editing tools only)
+## Preserve and refine
 
-When a prompt is used with an editing-capable tool, separate preservation from change:
+Reference images passed with `--image` are numbered in the order given; refer to them as "image 1", "image 2" in the prompt. Separate preservation from change:
 
 1. Open with a lock sentence: "Preserve 100% of the original architecture, layout, furniture placement, materials, colors, textures, proportions, decorative elements, and camera angle. Do NOT add, remove, redesign, or replace any element."
 2. List the allowed change as a numbered line, one group per request: "Change only: replace the slogan text with ...".
