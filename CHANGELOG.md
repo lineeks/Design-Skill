@@ -7,6 +7,17 @@ Releases are tagged `v<VERSION>` on `main`.
 
 ## [Unreleased]
 
+### Changed
+
+- Simplified README.md and README-EN.md: short per-skill summaries, internal anchors, and minimal copyable install prompts.
+- Moved the agent install index to root `agent-install.md` and reduced it to a skill-name/directory index.
+- Condensed each Skill detail page to a short summary plus one install prompt.
+
+### Removed
+
+- Removed `tools/install.ps1` and `tools/install.sh`; installation is now performed by the user's agent through directory copy.
+- Removed installer smoke tests from CI and all installer commands from user-facing docs.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added

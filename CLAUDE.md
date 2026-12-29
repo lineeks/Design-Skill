@@ -9,22 +9,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `skills/<skill-name>/` 直接投放给所有兼容客户端；Skill 正文、脚本与注释全部用英文。
 - 没有 `skills/common/`、`skills/<agent-id>/`、`platforms/`，也没有 `tools/agents.json`、`build.py`、`install.py` 或 `dist/`。
 - [`VERSION`](VERSION) 是版本唯一来源，只用于发布；不写进 Skill frontmatter，也没有构建注入。
-- 安装就是目录复制：`tools/install.ps1` / `tools/install.sh` 把 `skills/<name>/` 原样复制到目标平台目录，复制后清掉本地 `config.json`、`platforms/` 与 `__pycache__/`。
+- 安装就是 Agent 按 [`agent-install.md`](agent-install.md) 做目录复制：只复制用户选择的 `skills/<name>/`，不改写 `SKILL.md`，**不提供安装脚本**。
 
 ## 常用命令
 
 从仓库根执行；脚本用自身的 `__file__` 定位仓库，不依赖 cwd。
-
-```powershell
-# 安装（纯复制）
-.\tools\install.ps1 -Agent codex            # codex / claude / workbuddy / doubao / all
-.\tools\install.ps1 -Agent all -DryRun
-```
-
-```bash
-./tools/install.sh codex                    # codex / claude / workbuddy / all（豆包仅 Windows）
-./tools/install.sh all --dry-run
-```
 
 ```powershell
 # 校验、测试
@@ -56,8 +45,7 @@ python -m venv .venv
 - `tools/_lib.py`：逐行 frontmatter 解析/序列化、顶层字段校验、名称/description 校验、`VERSION` 读取、密钥正则。`check.py` 与 `new-skill.py` 都导入它，不要另写解析器。
 - `tools/check.py`：只校验 `skills/` 源目录——frontmatter/名称规则、仅标准字段、ASCII 文件名、`SKILL.md` 行数、提交了 `config.json`、遗留 `platforms/` / `agents/`、疑似密钥。没有 `dist/`，也不需要先 build。
 - `tools/new-skill.py`：从 `tools/template/SKILL.md` 生成 `skills/<name>/SKILL.md`，不再接受 `--scope`。
-- `tools/install.ps1` / `tools/install.sh`：按平台目录纯复制 `skills/*/`，不追加附录、不改写 `SKILL.md`。
-- `tests/`：frontmatter/名称/密钥、`iter_skills`、出图脚本纯函数与官方 API 默认值。CI 在 Ubuntu + Windows、Python 3.10/3.13 上跑 check、pytest、ruff，并用假 HOME/USERPROFILE 冒烟测试两个安装脚本。
+- `tests/`：frontmatter/名称/密钥、`iter_skills`、各 Skill 脚本的纯函数测试。CI 在 Ubuntu + Windows、Python 3.10/3.13 上跑 check、pytest、ruff；不测试安装脚本，因为仓库不提供安装脚本。
 
 `check.py` 的密钥检查是显式正则（`sk-…`、`Bearer …`、非空 `api_key` 字面量），占位文案 `YOUR_API_KEY` 会被跳过；不要再依赖中文占位句。
 
@@ -74,9 +62,10 @@ python -m venv .venv
 
 | 文件 | 作用 |
 | --- | --- |
-| `README.md` / `README-EN.md` | 中英文落地页：介绍、快速安装 Prompt、Skill 列表 |
-| `docs/install.md` | 安装唯一来源（脚本 / Agent / 手工复制 / 卸载 / 排错） |
-| `docs/skills/<skill>.md` | Skill 详情 + 分平台安装 Prompt 与手动命令 |
+| `README.md` / `README-EN.md` | 中英文落地页：Skill 简介、可选 Skill、极简安装 Prompt |
+| `agent-install.md` | 根目录的 Agent 安装索引，只列 Skill 名与目录 |
+| `docs/install.md` | 安装原则与目录复制说明（Agent / 手工复制） |
+| `docs/skills/<skill>.md` | Skill 简介 + 单个极简安装 Prompt + `SKILL.md` 链接 |
 | `docs/platforms.md` | 平台安装目录与客户端差异（不承载 Skill 内容分支） |
 | `docs/naming.md` | 目录/文件/分支/提交/版本规范 |
 | `CONTRIBUTING.md` | 新增 Skill、测试、提交与审阅清单 |
@@ -89,8 +78,8 @@ python -m venv .venv
 | --- | --- |
 | 改 Skill 行为/文案 | `skills/<skill>/SKILL.md`（英文）；正文自足 |
 | 改出图逻辑 | `skills/lineeks-gpt-image-2/scripts/generate_image.py`（只有一份），同步更新测试 |
-| 加平台 | 两个安装脚本的目标表 + `docs/platforms.md` + CI 冒烟断言 |
-| 加新 Skill | `python tools/new-skill.py`，或照 `tools/template/SKILL.md` 建 `skills/<name>/` |
+| 加平台 | `agent-install.md`、`docs/platforms.md` 与平台目录说明 |
+| 加新 Skill | `python tools/new-skill.py`，或照 `tools/template/SKILL.md` 建 `skills/<name>/`；同步 README 与 `agent-install.md` |
 | 发版 | 改 `VERSION` 与 `CHANGELOG.md`，在 `main` 打 `v<VERSION>` tag |
 
 ## 命名与提交
@@ -98,5 +87,5 @@ python -m venv .venv
 以 [`docs/naming.md`](docs/naming.md) 为准，关键点：
 
 - 目录名 `<领域>-<功能>`，小写 ASCII 短横线，必须等于 frontmatter `name`；文件名一律 ASCII，禁止空格、中文名、日期戳。
-- 分支：主干开发，`main` 是默认主干；从 `main` 切 `feat/*`、`fix/*` 短分支，经 PR 合并（1 个协作者批准 + 6 项 CI 全绿 + 线性历史）。`dev` 已删除，历史提交保留在 `main` 中。发布在 `main` 上打 `v<VERSION>` tag；禁止 force push、改写已推送历史。
+- 分支：主干开发，`main` 是默认主干；从 `main` 切 `feat/*`、`fix/*` 短分支，经 PR 合并（1 个协作者批准 + CI 全绿 + 线性历史）。`dev` 已删除，历史提交保留在 `main` 中。发布在 `main` 上打 `v<VERSION>` tag；禁止 force push、改写已推送历史。
 - 提交：`<type>(<scope>): <summary>`，一次提交只做一件事。提交信息、PR 标题/描述与代码注释一律英文。

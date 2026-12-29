@@ -20,7 +20,7 @@ python -m pytest
 python -m ruff check tools tests
 ```
 
-`check.py` 只校验 `skills/` 源目录；没有构建步骤，也不需要先 build。
+`check.py` 只校验 `skills/` 源目录；没有构建步骤，也不提供安装脚本。
 
 ## Skill 目录
 
@@ -35,7 +35,7 @@ skills/<skill-name>/
   config.example.json   # 可选，配置模板
 ```
 
-平台差异写进正文的自适应说明，不要建 `platforms/`、`agents/` 或平台副本。安装脚本只复制目录，运行必需文件必须直接放在 Skill 内。
+平台差异写进正文的自适应说明，不要建 `platforms/`、`agents/` 或平台副本。运行必需文件必须直接放在 Skill 内，由 Agent 复制整个目录完成安装。
 
 ## 新增 Skill
 
@@ -45,15 +45,11 @@ python tools/new-skill.py my-skill --description "What it does and when to use i
 
 脚手架会从 [`tools/template/SKILL.md`](tools/template/SKILL.md) 建出 `skills/<name>/SKILL.md`。然后：
 
-1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚，正文不再写「何时使用」章节。
+1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚。
 2. **放确定性逻辑**到 `scripts/`，只用 Python 标准库；配置模板 `config.example.json` 放在 Skill 根目录。
 3. **交付方式自适应**：正文按平台能力给出优先级（富媒体卡片 → 附件/图片块 → 本地预览 → 绝对路径），不要写平台分支或平台工具名。
-4. **校验并提交**：
-
-```powershell
-python tools/check.py
-python -m pytest
-```
+4. **更新入口**：在 `README.md`、`README-EN.md`、`agent-install.md` 中加入新 Skill。
+5. **校验并提交**：跑 check、pytest、ruff；文件名保持 ASCII。
 
 ## 语言与命名
 
@@ -65,13 +61,12 @@ python -m pytest
 
 ## 安装行为
 
-`tools/install.ps1` / `tools/install.sh` 只做目录复制：
+安装是 Agent 做目录复制，不是脚本执行：
 
-- 复制 `skills/<name>/` 到目标平台目录；
-- 不追加附录、不改写 `SKILL.md`、不生成 `dist/`；
-- 复制后清掉本地 `config.json`、遗留的 `platforms/` 与 `__pycache__/`，避免把密钥或旧结构带到安装目录。
-
-手工等价：`cp -R skills/<name> ~/.claude/skills/`。
+- 读取根目录 `agent-install.md` 中的 Skill 名与目录。
+- 复制 `skills/<name>/` 到目标平台目录。
+- 不追加附录、不改写 `SKILL.md`、不生成 `dist/`。
+- 不复制本地 `config.json`，避免把密钥或旧结构带到安装目录。
 
 ## 分支与合并
 
@@ -87,7 +82,7 @@ git switch -c feat/<skill>-<topic>
 
 2. 提交前跑 check、pytest、ruff（见上文）。
 3. 推送并开 PR：`gh pr create`。
-4. PR 需要 **1 个协作者批准**、6 项 CI 全部通过、分支为最新；用 **Squash** 合并以保持线性历史，合并后删除分支。
+4. PR 需要 **1 个协作者批准**、CI 全部通过、分支为最新；用 **Squash** 合并以保持线性历史，合并后删除分支。
 5. `dev` 已删除；历史提交仍保留在 `main` 历史中，新工作从 `main` 切分支。
 6. 管理员可以绕过保护，但只用于紧急修复，并在 PR 描述里说明原因。
 
@@ -104,5 +99,6 @@ git switch -c feat/<skill>-<topic>
 - [ ] Skill 全部英文、平台中立；没有 `platforms/`、`agents/` 或平台分支。
 - [ ] 新增/修改的脚本有测试，`pytest` 与 `ruff` 通过。
 - [ ] `python tools/check.py` 通过；没有提交 `config.json`。
+- [ ] README、README-EN、`agent-install.md` 已同步。
 - [ ] 版本与 CHANGELOG 已更新；文件名 ASCII。
 - [ ] 提交信息与 PR 描述为英文。
