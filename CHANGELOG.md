@@ -7,6 +7,13 @@ Releases are tagged `v<VERSION>` on `main`.
 
 ## [Unreleased]
 
+### Added
+
+- `## Capability tiers` section in every skill (Core, Enhanced, Fallback) and in the skill template, so agents know what runs on the Python standard library alone, what needs host tools or an API, and how to degrade honestly.
+- `lineeks-gpt-image-2` reference on prompt craft: six-block prompt structure, category patterns, text-in-image rules, preservation constraints, lighting phrases, and the realism polish template.
+- `## References` index tables linking every file under `references/`, with a required section whenever the directory exists.
+- `tools/check.py` checks for capability tiers, reference index integrity, the 200-line SKILL.md budget, and catalog/docs sync with `skills/` (README, README-EN, `agent-install.md`, `docs/skills/<name>.md`, dead links).
+
 ### Changed
 
 - Simplified README.md and README-EN.md: short per-skill summaries, internal anchors, and minimal copyable install prompts.

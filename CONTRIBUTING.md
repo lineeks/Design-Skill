@@ -20,7 +20,7 @@ python -m pytest
 python -m ruff check tools tests
 ```
 
-`check.py` 只校验 `skills/` 源目录；没有构建步骤，也不提供安装脚本。
+`check.py` 校验 `skills/` 源目录，并检查 `README.md`、`README-EN.md`、`agent-install.md` 与 `docs/skills/<name>.md` 是否和 `skills/` 保持同步；没有构建步骤，也不提供安装脚本。
 
 ## Skill 目录
 
@@ -37,6 +37,16 @@ skills/<skill-name>/
 
 平台差异写进正文的自适应说明，不要建 `platforms/`、`agents/` 或平台副本。运行必需文件必须直接放在 Skill 内，由 Agent 复制整个目录完成安装。
 
+## Skill 文档结构
+
+`SKILL.md` 是索引，不是长文手册：控制在 200 行以内，长表格、schema、提示词库和检查清单放进 `references/` 按需读取。
+
+- 每个 `SKILL.md` 必须有 `## Capability tiers` 表格，写清三档：纯标准库/纯指令必达（Core）、有宿主工具或 API 时增强（Enhanced）、缺能力时如何如实降级或报阻塞（Fallback）。不要把能做的和做不到的混在一段话里。
+- 有 `references/` 时必须有 `## References` 表格，写清「何时读 + 覆盖什么」；表里和正文提到的 `references/<file>` 必须真实存在，`references/` 下的每个文件也必须在 `SKILL.md` 里被提到，不能留孤儿文档。
+- 这两条以及 200 行上限由 `tools/check.py` 强制校验；模板见 [`tools/template/SKILL.md`](tools/template/SKILL.md)。
+
+入口文档同样由 `check.py` 校验：每个 Skill 必须出现在 `README.md`、`README-EN.md`、`agent-install.md` 中，并且有对应的 `docs/skills/<name>.md`（其中链接到 `skills/<name>/SKILL.md`）；反向也会检查过期条目和死链。
+
 ## 新增 Skill
 
 ```powershell
@@ -45,10 +55,10 @@ python tools/new-skill.py my-skill --description "What it does and when to use i
 
 脚手架会从 [`tools/template/SKILL.md`](tools/template/SKILL.md) 建出 `skills/<name>/SKILL.md`。然后：
 
-1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚。
+1. **写 `SKILL.md`**（英文、平台中立）。`name` 必须等于目录名；`description` 是唯一触发机制，把「做什么 + 何时用 + 何时不用」写清楚；按上面的文档结构补齐 `## Capability tiers` 和 `## References`。
 2. **放确定性逻辑**到 `scripts/`，只用 Python 标准库；配置模板 `config.example.json` 放在 Skill 根目录。
 3. **交付方式自适应**：正文按平台能力给出优先级（富媒体卡片 → 附件/图片块 → 本地预览 → 绝对路径），不要写平台分支或平台工具名。
-4. **更新入口**：在 `README.md`、`README-EN.md`、`agent-install.md` 中加入新 Skill。
+4. **更新入口**：在 `README.md`、`README-EN.md`、`agent-install.md` 中加入新 Skill，并新增 `docs/skills/<name>.md`；漏改会被 `check.py` 拦下。
 5. **校验并提交**：跑 check、pytest、ruff；文件名保持 ASCII。
 
 ## 语言与命名
@@ -96,9 +106,10 @@ git switch -c feat/<skill>-<topic>
 ## 审阅清单
 
 - [ ] `SKILL.md` 的 `name` 等于目录名，`description` 覆盖触发与不触发场景。
+- [ ] `SKILL.md` 不超过 200 行，含 `## Capability tiers`；有 `references/` 时含 `## References` 且没有遗漏或孤儿文件。
 - [ ] Skill 全部英文、平台中立；没有 `platforms/`、`agents/` 或平台分支。
 - [ ] 新增/修改的脚本有测试，`pytest` 与 `ruff` 通过。
 - [ ] `python tools/check.py` 通过；没有提交 `config.json`。
-- [ ] README、README-EN、`agent-install.md` 已同步。
+- [ ] README、README-EN、`agent-install.md` 与 `docs/skills/<name>.md` 已同步。
 - [ ] 版本与 CHANGELOG 已更新；文件名 ASCII。
 - [ ] 提交信息与 PR 描述为英文。

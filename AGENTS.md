@@ -58,8 +58,10 @@ CI runs the same commands on Ubuntu and Windows with Python 3.10/3.13.
 - All skill content is English: frontmatter, body, scripts, and comments. Repository documentation may be Chinese or English.
 - `SKILL.md` frontmatter uses standard fields only: `name`, `description`, optional `license`, `compatibility`, `metadata`, `allowed-tools`. `name` equals the directory name; `description` is the only trigger.
 - Frontmatter is parsed line by line (`key: value`): keep values on one line; nested `metadata` is ignored.
+- `SKILL.md` is a short index (max 200 lines). It must include a `## Capability tiers` table (Core / Enhanced / Fallback) and, when `references/` exists, a `## References` table that links every reference file. `tools/check.py` enforces both; long material belongs in `references/`.
 - One skill = one directory. Keep it platform-neutral and choose the richest delivery method the client supports at runtime; do not add platform-specific branches.
 - Never commit `config.json` (holds API keys) or generated images.
+- `tools/check.py` also verifies that `README.md`, `README-EN.md`, `agent-install.md`, and `docs/skills/<name>.md` stay in sync with `skills/` (no missing, stale, or dead entries).
 - Bump `VERSION` and `CHANGELOG.md` together; there is no build step and no version in skill frontmatter.
 - Branches: `main` is trunk and the default branch. Cut a short-lived `feat/<topic>` or `fix/<topic>` branch and merge via PR with one collaborator approval and all CI checks green; squash or rebase to keep history linear. Tag `v<VERSION>` on `main`. Never force push.
 - Commit messages, PR titles and descriptions, and code comments are English.

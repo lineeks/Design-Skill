@@ -15,6 +15,16 @@ Calls the official OpenAI Images API (`POST https://api.openai.com/v1/images/gen
 - Do not use when the user simply says "draw me a picture": that goes to the platform's built-in image generation. Never call both for one request.
 - The API key lives only in `<skill_dir>/config.json` or the `OPENAI_API_KEY` environment variable. It must never appear in prompts, output file names, logs, replies, or commits.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Python 3 stdlib, a configured API key, and HTTPS to `base_url` | Write the prompt file, run `scripts/generate_image.py`, and deliver the PNG |
+| 2. Prompt-only | No API key or the endpoint is unreachable | Write the finished prompt and size to `<output_dir>/prompts/<ascii-name>.txt`, report the missing capability, and give the exact command to run once resolved |
+| 3. Blocker | Even the prompt cannot be delivered, or diagnostics fail | Run `--diagnose`, report the failing check, and stop; never claim an image was generated |
+
+Do not switch to a host's built-in image tool silently. If the user explicitly agrees to that fallback, hand over the finished prompt; otherwise report the blocker for tier 1.
+
 ## Layout
 
 ```
@@ -22,9 +32,17 @@ Calls the official OpenAI Images API (`POST https://api.openai.com/v1/images/gen
 ├── SKILL.md
 ├── config.example.json
 ├── config.json          # created locally, never committed or shipped
+├── references/
+│   └── prompt-craft.md
 └── scripts/
     └── generate_image.py
 ```
+
+## References
+
+| File | Read when | Covers |
+| --- | --- | --- |
+| [`references/prompt-craft.md`](references/prompt-craft.md) | Step 1, before writing most prompts | Six-block prompt structure, category patterns, text-in-image rules, preservation constraints, and the realism polish template |
 
 `<skill_dir>` is the directory containing this SKILL.md. The script reads `config.json` beside it and uses only the Python standard library.
 
@@ -53,7 +71,7 @@ If `config.json` is missing, copy `config.example.json` and rename it (running t
 
 ## Workflow
 
-1. **Write the prompt to a UTF-8 file first**: `<output_dir>/prompts/<ascii-name>.txt`. Non-ASCII prompts passed on a command line are easily mangled; use `--prompt` only for short ASCII prompts.
+1. **Write the prompt to a UTF-8 file first**: `<output_dir>/prompts/<ascii-name>.txt`. Shape the prompt with [`references/prompt-craft.md`](references/prompt-craft.md): keep it concrete, name the subject and medium, and state what must not change. Non-ASCII prompts passed on a command line are easily mangled; use `--prompt` only for short ASCII prompts.
 2. Run the script with absolute paths:
 
 ```bash

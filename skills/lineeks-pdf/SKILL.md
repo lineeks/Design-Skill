@@ -15,6 +15,14 @@ Handle PDFs as design deliverables and review artifacts. This skill provides dep
 - Prefer the original design source over patching a generated PDF. Use PDF editing only when the source is unavailable or the user explicitly asks for the PDF.
 - Never embed credentials, personal data, or private file paths in generated metadata or reports.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Python 3 standard library only | `inspect_pdf.py`, `validate_pdf.py`, and `create_pdf.py` for simple text-and-shape PDFs |
+| 2. Enhanced | Configured host tools (`qpdf`, `pdftotext`, `pdftoppm`, `tesseract`, `mutool`) or a host PDF library | Merge, split, rotate, watermark, linearize, text extraction, rendering and visual QA, OCR, and AcroForm work |
+| 3. Fallback | A required tool is missing | Report the exact blocker and the tool to install; deliver only what tier 1 verified, and state which checks were skipped |
+
 ## Layout
 
 ```
@@ -30,6 +38,13 @@ Handle PDFs as design deliverables and review artifacts. This skill provides dep
     ├── validate_pdf.py
     └── create_pdf.py
 ```
+
+## References
+
+| File | Read when | Covers |
+| --- | --- | --- |
+| [`references/pdf-workflows.md`](references/pdf-workflows.md) | Step 1, classifying the task | Routes for inspect, create, transform, OCR, form, and proof QA |
+| [`references/qa-checklist.md`](references/qa-checklist.md) | Step 5, proof QA | Structural, visual, compliance, and honest-reporting checks |
 
 ## Configuration
 

@@ -8,6 +8,19 @@ license: Apache-2.0
 
 Act as the design lead on a brief that has already rejected generic work. Make deliberate choices about palette, typography, layout, and copy that are specific to the subject and audience. This skill guides visual decisions; it does not generate images or presentation files.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Any text-capable agent; no scripts or tools required | Brief extraction, design plan, build guidance, interface copy, and static self-critique |
+| 2. Enhanced | The host can render or screenshot the page, or a theme skill is available | Inspect the rendered result at desktop and mobile widths and reuse validated theme tokens |
+| 3. Fallback | No renderer is available | Review code-level accessibility and responsiveness and state that no rendered page was inspected |
+
+## Scope
+
+- Use for websites, landing pages, dashboards, and product interfaces that need a distinctive visual direction.
+- Do not use for image generation, slide decks, or print artwork.
+
 ## Ground the work in the subject
 
 If the brief does not name the product, audience, and primary job, infer one concrete proposal and confirm it before designing. Industry, materials, vocabulary, and real content are the source of distinctive choices. A children's toy site and an analyst dashboard should not share a visual language.
