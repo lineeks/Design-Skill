@@ -14,6 +14,7 @@ Releases are tagged `v<VERSION>` on `main`.
 - `## References` index tables linking every file under `references/`, with a required section whenever the directory exists.
 - `tools/check.py` checks for capability tiers, reference index integrity, the 200-line SKILL.md budget, and catalog/docs sync with `skills/` (README, README-EN, `agent-install.md`, `docs/skills/<name>.md`, dead links).
 - `lineeks-gpt-image-2`: `--image` (repeatable) switches to the `images/edits` endpoint with multipart upload of one `image` or repeated `image[]` reference images, plus optional `--mask` for inpainting; add tests and document edit prompts.
+- `lineeks-culture-wall`: plan campus culture walls, exhibition walls, bulletin boards, and wayfinding from brief to buildable specification, with references for wall formats and themes, materials and processes, visual prompts, and audit/quotation rules.
 
 ### Changed
 
