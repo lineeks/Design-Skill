@@ -15,6 +15,14 @@ Build and maintain presentation files that open cleanly, carry a coherent visual
 - Prefer regenerating a deck from a structured spec over hand-editing packed XML. Use XML editing only when a supplied template must be preserved byte-for-byte.
 - Never invent numeric claims or citations. If the user has not supplied data, ask or use clearly labeled placeholders.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Python 3 standard library only | `create_deck.py` from a JSON spec, `inspect_pptx.py`, and `validate_pptx.py` structure, fit, and contrast checks |
+| 2. Enhanced | A host renderer or office suite can rasterize slides | Visual QA of every rendered slide and template thumbnails for layout mapping |
+| 3. Fallback | No renderer is available | Deliver after structural and content checks only and state that visual QA was not performed |
+
 ## Layout
 
 ```
@@ -31,6 +39,13 @@ Build and maintain presentation files that open cleanly, carry a coherent visual
 ```
 
 Paths below are relative to `<skill_dir>`. All scripts use only the Python standard library.
+
+## References
+
+| File | Read when | Covers |
+| --- | --- | --- |
+| [`references/deck-spec.md`](references/deck-spec.md) | Step 3, writing the deck spec | Top-level and slide fields, layouts, theme, notes, and validation contract |
+| [`references/design-rules.md`](references/design-rules.md) | Before choosing a palette, type scale, or layout | Story, palette, type, spacing, charts, and quality floor |
 
 ## Configuration
 
