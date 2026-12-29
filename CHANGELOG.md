@@ -13,6 +13,7 @@ Releases are tagged `v<VERSION>` on `main`.
 - `lineeks-gpt-image-2` reference on prompt craft: six-block prompt structure, category patterns, text-in-image rules, preservation constraints, lighting phrases, and the realism polish template.
 - `## References` index tables linking every file under `references/`, with a required section whenever the directory exists.
 - `tools/check.py` checks for capability tiers, reference index integrity, the 200-line SKILL.md budget, and catalog/docs sync with `skills/` (README, README-EN, `agent-install.md`, `docs/skills/<name>.md`, dead links).
+- `lineeks-gpt-image-2`: `--image` (repeatable) switches to the `images/edits` endpoint with multipart upload of one `image` or repeated `image[]` reference images, plus optional `--mask` for inpainting; add tests and document edit prompts.
 
 ### Changed
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import mimetypes
 import os
 import socket
 import sys
@@ -13,6 +14,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 
@@ -54,6 +56,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prompt", help="Image prompt. On Windows prefer --prompt-file for non-ASCII text.")
     parser.add_argument("--prompt-file", help="Path to a UTF-8 text file holding the prompt. Takes precedence over --prompt.")
     parser.add_argument("--output", help="PNG output path.")
+    parser.add_argument(
+        "--image",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Reference image to edit. Repeat to pass multiple images; this switches to the images/edits endpoint.",
+    )
+    parser.add_argument("--mask", metavar="PATH", help="Optional mask image for edits; requires at least one --image.")
     parser.add_argument("--size", help=f"Image size. Defaults to config default_size or {DEFAULT_SIZE}.")
     parser.add_argument("--response-format", help="Optional response format; leave empty for official GPT Image models.")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to config.json.")
@@ -186,6 +196,62 @@ def post_json(url: str, api_key: str, payload: dict, opener: urllib.request.Open
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise HTTPStatusError(exc.code, body, exc.headers.get("Retry-After", "")) from exc
+
+
+def guess_image_type(path: Path) -> str:
+    mime, _ = mimetypes.guess_type(path.name)
+    return mime or "application/octet-stream"
+
+
+def encode_multipart(fields: dict[str, str], files: list[tuple[str, Path]]) -> tuple[bytes, str]:
+    """Encode text fields and image files as multipart/form-data with the stdlib only."""
+    boundary = f"----LineeksDesignBoundary{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for name, value in fields.items():
+        chunks.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8")
+        )
+        chunks.append(str(value).encode("utf-8"))
+        chunks.append(b"\r\n")
+    for field_name, path in files:
+        filename = path.name.replace('"', "_").replace("\r", "").replace("\n", "")
+        chunks.append(
+            (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="{field_name}"; '
+                f'filename="{filename}"\r\nContent-Type: {guess_image_type(path)}\r\n\r\n'
+            ).encode("utf-8")
+        )
+        chunks.append(path.read_bytes())
+        chunks.append(b"\r\n")
+    chunks.append(f"--{boundary}--\r\n".encode("utf-8"))
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+def post_multipart(
+    url: str,
+    api_key: str,
+    fields: dict[str, str],
+    files: list[tuple[str, Path]],
+    opener: urllib.request.OpenerDirector,
+) -> dict:
+    body, content_type = encode_multipart(fields, files)
+    request = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": content_type,
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        },
+    )
+    try:
+        with opener.open(request, timeout=120) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        error_body = exc.read().decode("utf-8", errors="replace")
+        raise HTTPStatusError(exc.code, error_body, exc.headers.get("Retry-After", "")) from exc
 
 
 def format_http_error(status_code: int, body: str) -> str:
@@ -441,24 +507,40 @@ def generate_image_bytes(
     opener: urllib.request.OpenerDirector,
     prompt: str,
     size: str,
+    image_paths: list[Path] | None = None,
+    mask_path: Path | None = None,
 ) -> bytes:
     api_key = str(config["api_key"]).strip()
     base_url = str(config.get("base_url") or DEFAULT_BASE_URL).strip().rstrip("/")
     model = str(config.get("model", DEFAULT_MODEL)).strip() or DEFAULT_MODEL
-    payload = {
+    fields: dict[str, str] = {
         "model": model,
         "prompt": prompt,
         "size": size,
     }
     response_format = str(config.get("response_format", DEFAULT_RESPONSE_FORMAT)).strip()
     if response_format:
-        payload["response_format"] = response_format
+        fields["response_format"] = response_format
+
+    image_paths = list(image_paths or [])
+    files: list[tuple[str, Path]] | None = None
+    if image_paths:
+        field_name = "image" if len(image_paths) == 1 else "image[]"
+        files = [(field_name, path) for path in image_paths]
+        if mask_path is not None:
+            files.append(("mask", mask_path))
+        endpoint = f"{base_url}/images/edits"
+    else:
+        endpoint = f"{base_url}/images/generations"
 
     wants_b64 = response_format.lower() == "b64_json"
     response = {}
     for attempt in range(len(GENERATION_RETRY_DELAYS) + 1):
         try:
-            response = post_json(f"{base_url}/images/generations", api_key, payload, opener)
+            if files is not None:
+                response = post_multipart(endpoint, api_key, fields, files, opener)
+            else:
+                response = post_json(endpoint, api_key, fields, opener)
         except HTTPStatusError as exc:
             is_last_attempt = attempt == len(GENERATION_RETRY_DELAYS)
             if exc.status_code not in {408, 429, 500, 502, 503, 504} or is_last_attempt:
@@ -514,6 +596,17 @@ def main() -> int:
         print("Missing required arguments: --prompt-file (preferred) or --prompt, plus --output.", file=sys.stderr)
         return 2
 
+    image_paths = [Path(item).expanduser().resolve() for item in (args.image or [])]
+    mask_path = Path(args.mask).expanduser().resolve() if args.mask else None
+    if not args.diagnose:
+        for path in image_paths + ([mask_path] if mask_path else []):
+            if not path.is_file():
+                print(f"Input image not found: {path}", file=sys.stderr)
+                return 2
+        if mask_path and not image_paths:
+            print("--mask requires at least one --image.", file=sys.stderr)
+            return 2
+
     force_ipv4 = config_bool(config, "force_ipv4", True) and not args.no_force_ipv4
     if force_ipv4:
         force_ipv4_dns()
@@ -528,7 +621,7 @@ def main() -> int:
         config = dict(config)
         config["response_format"] = args.response_format
     try:
-        image_bytes = generate_image_bytes(config, opener, prompt_text, size)
+        image_bytes = generate_image_bytes(config, opener, prompt_text, size, image_paths, mask_path)
     except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
         if not should_fallback_to_direct(config, args, use_system_proxy):
             print(format_url_error(exc), file=sys.stderr)
@@ -536,7 +629,14 @@ def main() -> int:
         print(f"Primary proxy path failed: {format_url_error(exc)}", file=sys.stderr)
         print("Retrying with direct connection because fallback_to_direct is true.", file=sys.stderr)
         try:
-            image_bytes = generate_image_bytes(direct_config(config), build_opener(direct_config(config), False), prompt_text, size)
+            image_bytes = generate_image_bytes(
+                direct_config(config),
+                build_opener(direct_config(config), False),
+                prompt_text,
+                size,
+                image_paths,
+                mask_path,
+            )
         except (urllib.error.URLError, TimeoutError, socket.timeout) as retry_exc:
             print(format_url_error(retry_exc), file=sys.stderr)
             return 1

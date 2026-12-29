@@ -1,13 +1,13 @@
 ---
 name: lineeks-gpt-image-2
-description: Generate images through OpenAI's official Images API (GPT-image-2 series) with a bundled Python script. One PNG per request, with proxy fallback and connectivity diagnostics. Use when the user names GPT-image-2 / gpt-image-2 models or asks for OpenAI's official image API; do not fall back to the platform's built-in image generation for these requests.
+description: Generate and edit images through OpenAI's official Images API (GPT-image-2 series) with a bundled Python script. Text-to-image or reference-image edits, one PNG per request, with proxy fallback and connectivity diagnostics. Use when the user names GPT-image-2 / gpt-image-2 models or asks for OpenAI's official image API; do not fall back to the platform's built-in image generation for these requests.
 license: Apache-2.0
 compatibility: Requires Python 3 and network access to api.openai.com; set OPENAI_API_KEY or api_key in config.json.
 ---
 
 # GPT-image-2 image generation
 
-Calls the official OpenAI Images API (`POST https://api.openai.com/v1/images/generations`), one image per request, billed by OpenAI.
+Calls the official OpenAI Images API: `POST https://api.openai.com/v1/images/generations` for text-to-image, or `POST https://api.openai.com/v1/images/edits` when `--image` is passed. One image per request, billed by OpenAI.
 
 ## Scope
 
@@ -19,7 +19,7 @@ Calls the official OpenAI Images API (`POST https://api.openai.com/v1/images/gen
 
 | Tier | Available when | What works |
 | --- | --- | --- |
-| 1. Core | Python 3 stdlib, a configured API key, and HTTPS to `base_url` | Write the prompt file, run `scripts/generate_image.py`, and deliver the PNG |
+| 1. Core | Python 3 stdlib, a configured API key, and HTTPS to `base_url` | Write the prompt file, run `scripts/generate_image.py` for text-to-image or reference-image edits, and deliver the PNG |
 | 2. Prompt-only | No API key or the endpoint is unreachable | Write the finished prompt and size to `<output_dir>/prompts/<ascii-name>.txt`, report the missing capability, and give the exact command to run once resolved |
 | 3. Blocker | Even the prompt cannot be delivered, or diagnostics fail | Run `--diagnose`, report the failing check, and stop; never claim an image was generated |
 
@@ -79,7 +79,7 @@ python "<skill_dir>/scripts/generate_image.py" --prompt-file "<output_dir>/promp
 ```
 
 3. On success the last stdout line is `preview_path=<absolute path>`. Deliver that file.
-4. Optional flags: `--size`, `--response-format`, `--config`, `--use-system-proxy`, `--no-system-proxy`, `--no-direct-fallback`, `--no-force-ipv4`.
+4. Optional flags: `--image`, `--mask`, `--size`, `--response-format`, `--config`, `--use-system-proxy`, `--no-system-proxy`, `--no-direct-fallback`, `--no-force-ipv4`.
 5. On failure, run diagnostics first instead of hand-writing curl or inline Python:
 
 ```bash
@@ -95,6 +95,18 @@ python "<skill_dir>/scripts/generate_image.py" --diagnose
 | Portrait 4:5, 3:4, 2:3, 9:16, poster, cover | `1024x1536` |
 
 The official API normally supports these three sizes. For extreme ratios (1:3, 3:1), use the closest size and say that the ratio is approximate; if the API rejects a size, fall back to `1024x1024`.
+
+## Editing with reference images
+
+Pass one or more reference images with `--image`; the script switches to multipart `POST {base_url}/images/edits`. A single image is sent as `image`; multiple images are sent as repeated `image[]` fields in the order given, so refer to them as "image 1", "image 2" in the prompt. `--mask` adds an inpainting mask and requires at least one `--image`.
+
+```bash
+python "<skill_dir>/scripts/generate_image.py" --prompt-file "<output_dir>/prompts/wall-edit.txt" --image "<input>/wall.png" --image "<input>/reference.png" --output "<output_dir>/wall-edit.png" --size 1536x1024
+```
+
+- Keep the base subject as the first `--image`; later images are style, layout, or detail references.
+- Use the "Preserve and refine" and "Realism polish template" sections of [`references/prompt-craft.md`](references/prompt-craft.md): lock the original first, then state only the allowed change.
+- The script posts the standard OpenAI edit fields (`model`, `prompt`, `size`, optional `response_format`, `image`/`image[]`, `mask`). If a compatible gateway expects a different multi-image field name, adjust `generate_image_bytes` in the script rather than renaming files in the prompt.
 
 ## Multiple images
 
