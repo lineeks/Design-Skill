@@ -2,15 +2,17 @@
 
 Agent Skills for designers. Copy, install, use — no build step.
 
-[English | 简体中文](README.md)
+English | [简体中文](README.md)
 
-## Available skills
+`7 skills` · `Python standard library scripts` · `Copy-to-install` · `Apache-2.0`
 
-Click a skill name for its summary here. Open "Details" only for the full document.
+![Pick a skill by task](docs/assets/readme-skill-map-en.svg)
+
+## Pick a skill by task
 
 | Skill | Use it when | Main output | Details |
 | --- | --- | --- | --- |
-| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 or OpenAI's official image API | One PNG with path, size, and ratio | [Details](docs/skills/lineeks-gpt-image-2.md) |
+| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 or OpenAI's official image API (including reference-image edits) | One PNG with path, size, and ratio | [Details](docs/skills/lineeks-gpt-image-2.md) |
 | <a id="lineeks-pptx"></a>[`lineeks-pptx`](#lineeks-pptx) | Decks, pitches, `.pptx` / `.potx` | Structured PPT, notes, validation | [Details](docs/skills/lineeks-pptx.md) |
 | <a id="lineeks-frontend-design"></a>[`lineeks-frontend-design`](#lineeks-frontend-design) | Websites, landing pages, dashboards, product UI | Visual plan, theme, type rules | [Details](docs/skills/lineeks-frontend-design.md) |
 | <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | Palettes, fonts, themes, design tokens | Theme JSON, preview, CSS / JSON tokens | [Details](docs/skills/lineeks-theme-factory.md) |
@@ -18,11 +20,19 @@ Click a skill name for its summary here. Open "Details" only for the full docume
 | <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | Posters, covers, campaign visuals | Visual philosophy, SVG, optional PNG/PDF | [Details](docs/skills/lineeks-canvas-design.md) |
 | <a id="lineeks-culture-wall"></a>[`lineeks-culture-wall`](#lineeks-culture-wall) | Campus/community culture walls, bulletin boards, wayfinding, piloti floors | Theme and content structure, layout, materials, audit and quote | [Details](docs/skills/lineeks-culture-wall.md) |
 
+## How a request flows
+
+![How a request flows through a skill](docs/assets/readme-workflow-en.svg)
+
+- `description` is the only trigger; the agent uses it to decide whether to load the skill.
+- `SKILL.md` is a short index: Scope → Capability tiers → References → Workflow, under 200 lines.
+- Every skill declares Core / Enhanced / Fallback tiers; when a tool or key fact is missing, it names the blocker instead of pretending a step ran.
+
 ## Skill summaries
 
 ### lineeks-gpt-image-2
 
-Calls GPT-image-2 series models through OpenAI's official Images API, one PNG per request; pass `--image` to switch to `images/edits` for reference-image edits. Keys come only from a local `config.json` or `OPENAI_API_KEY`. Use it when the model or official API is named.
+Calls GPT-image-2 series models through OpenAI's official Images API, one PNG per request; pass `--image` to switch to `images/edits` for reference-image edits and `--mask` for inpainting. Keys come only from a local `config.json` or `OPENAI_API_KEY`. Use it when the model or official API is named.
 
 ### lineeks-pptx
 
@@ -86,6 +96,12 @@ Install all Lineeks design skills
 
 The agent can resolve the repository URL itself; the install index is [`agent-install.md`](agent-install.md).
 
+## Anatomy of a skill folder
+
+![Anatomy of a skill folder](docs/assets/readme-anatomy-en.svg)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for layout rules, validation commands, and how to add a skill; naming rules live in [docs/naming.md](docs/naming.md).
+
 ## Docs
 
 - [Installation](docs/install.md)
@@ -105,4 +121,4 @@ python -m ruff check tools tests
 
 ## License
 
-[Apache-2.0](LICENSE)。
+[Apache-2.0](LICENSE).
