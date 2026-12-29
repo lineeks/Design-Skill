@@ -13,6 +13,7 @@
 | 测试 | `tests/`，文件 `test_<主题>.py` | `tests/test_generate_image.py` |
 | 新 Skill 模板 | `tools/template/SKILL.md`（固定位置，不放进 `skills/`） | — |
 | 文档 | `docs/` + 短横线小写英文；单个 Skill 的简介放 `docs/skills/<skill>.md` | `docs/install.md` |
+| README 示意图 | `docs/assets/`，静态 SVG，小写短横线英文，文件名带语言后缀 | `docs/assets/readme-workflow-zh.svg` |
 | Agent 安装索引 | 固定在仓库根目录 | `agent-install.md` |
 | CI 与分发 | `.github/workflows/`、`.claude-plugin/marketplace.json` | — |
 

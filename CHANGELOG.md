@@ -18,6 +18,7 @@ Releases are tagged `v<VERSION>` on `main`.
 
 ### Changed
 
+- Refreshed `README.md` and `README-EN.md` with three bilingual SVG diagrams (skill map, request flow, skill anatomy) under `docs/assets/`, plus a short "how it works" section.
 - Simplified README.md and README-EN.md: short per-skill summaries, internal anchors, and minimal copyable install prompts.
 - Moved the agent install index to root `agent-install.md` and reduced it to a skill-name/directory index.
 - Condensed each Skill detail page to a short summary plus one install prompt.

@@ -4,13 +4,15 @@
 
 [English](README-EN.md) | 简体中文
 
-## 可用的 Skill
+`7 个 Skill` · `脚本只用 Python 标准库` · `复制目录即安装` · `Apache-2.0`
 
-点击名称查看本页简介；需要完整说明时再打开详情。
+![按任务选 Skill](docs/assets/readme-skill-map-zh.svg)
+
+## 按任务选 Skill
 
 | Skill | 适用场景 | 主要产出 | 详情 |
 | --- | --- | --- | --- |
-| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 / OpenAI 官方图片接口 | 一张 PNG，附路径、尺寸与比例 | [详情](docs/skills/lineeks-gpt-image-2.md) |
+| <a id="lineeks-gpt-image-2"></a>[`lineeks-gpt-image-2`](#lineeks-gpt-image-2) | GPT-image-2 / OpenAI 官方图片接口（含参考图编辑） | 一张 PNG，附路径、尺寸与比例 | [详情](docs/skills/lineeks-gpt-image-2.md) |
 | <a id="lineeks-pptx"></a>[`lineeks-pptx`](#lineeks-pptx) | Deck、pitch、`.pptx` / `.potx` | 结构化 PPT、备注清单、校验结果 | [详情](docs/skills/lineeks-pptx.md) |
 | <a id="lineeks-frontend-design"></a>[`lineeks-frontend-design`](#lineeks-frontend-design) | 网页、落地页、后台、产品界面 | 视觉计划、主题与排版规则 | [详情](docs/skills/lineeks-frontend-design.md) |
 | <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | 色板、字体搭配、主题、tokens | 主题 JSON、预览、CSS / JSON tokens | [详情](docs/skills/lineeks-theme-factory.md) |
@@ -18,11 +20,19 @@
 | <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | 海报、封面、活动主视觉 | 视觉哲学、SVG，可选 PNG/PDF | [详情](docs/skills/lineeks-canvas-design.md) |
 | <a id="lineeks-culture-wall"></a>[`lineeks-culture-wall`](#lineeks-culture-wall) | 校园/社区文化墙、宣传栏、导视、架空层 | 主题与内容结构、布局、材料工艺、审校与报价 | [详情](docs/skills/lineeks-culture-wall.md) |
 
+## 工作方式
+
+![一次请求如何穿过 Skill](docs/assets/readme-workflow-zh.svg)
+
+- `description` 是唯一触发器，Agent 用它判断该不该加载这个 Skill。
+- `SKILL.md` 是短索引：Scope → Capability tiers → References → Workflow，控制在 200 行以内。
+- 每个 Skill 都写明 Core / Enhanced / Fallback 三档；缺工具或缺关键信息时如实说明阻塞，不假装执行过。
+
 ## Skill 简介
 
 ### lineeks-gpt-image-2
 
-通过 OpenAI 官方 Images API 调用 GPT-image-2 系列模型，一次返回一张 PNG；传 `--image` 时走 `images/edits`，可带一张或多张参考图做编辑。密钥只从本地 `config.json` 或 `OPENAI_API_KEY` 读取。适合明确点名 GPT-image-2 或官方接口的任务。
+通过 OpenAI 官方 Images API 调用 GPT-image-2 系列模型，一次返回一张 PNG；传 `--image` 时走 `images/edits`，可带一张或多张参考图做编辑，`--mask` 可做局部重绘。密钥只从本地 `config.json` 或 `OPENAI_API_KEY` 读取。适合明确点名 GPT-image-2 或官方接口的任务。
 
 ### lineeks-pptx
 
@@ -85,6 +95,12 @@
 ```
 
 仓库地址由 Agent 自行补全；安装索引见根目录 [`agent-install.md`](agent-install.md)。
+
+## 一个 Skill 目录长什么样
+
+![Skill 目录结构](docs/assets/readme-anatomy-zh.svg)
+
+目录规范、校验命令与新增 Skill 流程见 [CONTRIBUTING.md](CONTRIBUTING.md)；命名规则见 [docs/naming.md](docs/naming.md)。
 
 ## 文档
 
