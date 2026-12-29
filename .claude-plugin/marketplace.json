@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "lineeks-design",
-      "description": "Design skills maintained by Lineeks: image generation, presentations, UI design, themes, PDF workflows, and canvas art.",
+      "description": "Design skills maintained by Lineeks: image generation, presentations, UI design, themes, PDF workflows, canvas art, and culture wall planning.",
       "source": "./",
       "strict": false,
       "skills": ["./skills"]

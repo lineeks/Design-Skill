@@ -16,6 +16,7 @@
 | <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | 色板、字体搭配、主题、tokens | 主题 JSON、预览、CSS / JSON tokens | [详情](docs/skills/lineeks-theme-factory.md) |
 | <a id="lineeks-pdf"></a>[`lineeks-pdf`](#lineeks-pdf) | PDF 检查、生成、打样、OCR、表单 | PDF 报告、简单 PDF、审阅清单 | [详情](docs/skills/lineeks-pdf.md) |
 | <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | 海报、封面、活动主视觉 | 视觉哲学、SVG，可选 PNG/PDF | [详情](docs/skills/lineeks-canvas-design.md) |
+| <a id="lineeks-culture-wall"></a>[`lineeks-culture-wall`](#lineeks-culture-wall) | 校园/社区文化墙、宣传栏、导视、架空层 | 主题与内容结构、布局、材料工艺、审校与报价 | [详情](docs/skills/lineeks-culture-wall.md) |
 
 ## Skill 简介
 
@@ -43,6 +44,10 @@
 
 先写视觉哲学，再用确定性脚本生成 SVG 海报、封面和静态视觉作品。支持四种母题；PNG/PDF 需要宿主转换器。
 
+### lineeks-culture-wall
+
+从项目资料出发规划校园或社区文化墙：主题与内容结构、版面与视觉方向、材料与工艺备注、审计检查点和报价结构。出图交给 `lineeks-gpt-image-2`，矢量图与主题 token 可配合 `lineeks-canvas-design` 和 `lineeks-theme-factory`。
+
 ## 安装
 
 把对应的极简 Prompt 发给 Agent，它会自动安装。
@@ -69,6 +74,10 @@
 
 ```text
 安装 lineeks-canvas-design
+```
+
+```text
+安装 lineeks-culture-wall
 ```
 
 ```text

@@ -12,6 +12,7 @@ This file is an index for agents. Resolve the repository URL yourself, then copy
 | `lineeks-theme-factory` | `skills/lineeks-theme-factory` |
 | `lineeks-pdf` | `skills/lineeks-pdf` |
 | `lineeks-canvas-design` | `skills/lineeks-canvas-design` |
+| `lineeks-culture-wall` | `skills/lineeks-culture-wall` |
 
 ## Rules
 

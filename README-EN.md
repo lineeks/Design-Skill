@@ -16,6 +16,7 @@ Click a skill name for its summary here. Open "Details" only for the full docume
 | <a id="lineeks-theme-factory"></a>[`lineeks-theme-factory`](#lineeks-theme-factory) | Palettes, fonts, themes, design tokens | Theme JSON, preview, CSS / JSON tokens | [Details](docs/skills/lineeks-theme-factory.md) |
 | <a id="lineeks-pdf"></a>[`lineeks-pdf`](#lineeks-pdf) | PDF checks, creation, proofs, OCR, forms | PDF report, simple PDF, QA checklist | [Details](docs/skills/lineeks-pdf.md) |
 | <a id="lineeks-canvas-design"></a>[`lineeks-canvas-design`](#lineeks-canvas-design) | Posters, covers, campaign visuals | Visual philosophy, SVG, optional PNG/PDF | [Details](docs/skills/lineeks-canvas-design.md) |
+| <a id="lineeks-culture-wall"></a>[`lineeks-culture-wall`](#lineeks-culture-wall) | Campus/community culture walls, bulletin boards, wayfinding, piloti floors | Theme and content structure, layout, materials, audit and quote | [Details](docs/skills/lineeks-culture-wall.md) |
 
 ## Skill summaries
 
@@ -43,6 +44,10 @@ Inspects PDF structure, metadata, fonts, and form fields, and creates simple vec
 
 Writes a visual philosophy first, then uses a deterministic generator to create SVG posters, covers, and static art. Supports four motifs; PNG/PDF needs a host converter.
 
+### lineeks-culture-wall
+
+Plans campus or community culture walls from brief to buildable specification: theme and content matrix, layout and visual direction, material and process notes, audit checkpoints, and quotation structure. Pair it with `lineeks-gpt-image-2` for renderings, `lineeks-canvas-design` for vector panels, and `lineeks-theme-factory` for theme tokens.
+
 ## Install
 
 Send the matching minimal prompt to your agent.
@@ -69,6 +74,10 @@ Install lineeks-pdf
 
 ```text
 Install lineeks-canvas-design
+```
+
+```text
+Install lineeks-culture-wall
 ```
 
 ```text
