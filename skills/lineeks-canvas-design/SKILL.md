@@ -15,6 +15,14 @@ Turn a subtle brief into a single-page visual artwork. Work in two passes: first
 - Create original work. Do not copy an existing artist's composition, motif, or recognizable style.
 - Text is a visual accent, not the message. Keep it sparse, essential, and integrated into the composition.
 
+## Capability tiers
+
+| Tier | Available when | What works |
+| --- | --- | --- |
+| 1. Core | Python 3 standard library only | Write the philosophy and spec and generate a deterministic SVG with `create_canvas.py` |
+| 2. Enhanced | A `converter` command is configured (for example `rsvg-convert`) | `--convert` renders the SVG to PNG or PDF and prints `preview_path` |
+| 3. Fallback | No converter is configured | Deliver the SVG and state that PNG/PDF conversion was not performed; never claim a render exists |
+
 ## Layout
 
 ```
@@ -27,6 +35,13 @@ Turn a subtle brief into a single-page visual artwork. Work in two passes: first
 └── scripts/
     └── create_canvas.py
 ```
+
+## References
+
+| File | Read when | Covers |
+| --- | --- | --- |
+| [`references/philosophy-guide.md`](references/philosophy-guide.md) | Step 1, writing the visual philosophy | Movement naming, paragraph structure, craft standard, and how to derive the spec |
+| [`references/canvas-spec.md`](references/canvas-spec.md) | Step 3, writing the canvas spec | Spec fields, motifs, palette, typography limits, and constraints |
 
 ## Configuration
 
